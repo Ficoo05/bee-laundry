@@ -9,11 +9,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=10">
+  <link rel="stylesheet" href="css/styles.css?v=12">
 </head>
 <body>
   <!-- Root Aplikasi -->
-  <div id="appRoot"></div>
+  <div id="appRoot">
+    <div class="bee-loader-screen" role="status" aria-live="polite" aria-label="Memuat Bee Laundry">
+      <div class="bee-loader-ring">
+        <img src="assets/bee-logo.svg" alt="Bee Laundry">
+      </div>
+      <div class="bee-loader-title">BEE LAUNDRY</div>
+      <div class="bee-loader-sub">Menyiapkan layanan...</div>
+      <div class="bee-loader-bar" aria-hidden="true"></div>
+    </div>
+  </div>
 
   <!-- Sheet / Modal -->
   <div class="k-backdrop" id="sheetBackdrop" hidden onclick="App.closeSheet()"></div>
@@ -40,10 +49,10 @@
   <!-- Print Area for Bag Labels & Receipts -->
   <div class="print-area" id="printArea" aria-hidden="true"></div>
 
-  <script src="js/icons.js?v=11"></script>
-  <script src="js/data.js?v=11"></script>
-  <script src="js/views-public.js?v=11"></script>
-  <script src="js/views-portals.js?v=11"></script>
-  <script src="js/app.js?v=11"></script>
+  <script src="js/icons.js?v=12"></script>
+  <script src="js/data.js?v=12"></script>
+  <script src="js/views-public.js?v=12"></script>
+  <script src="js/views-portals.js?v=12"></script>
+  <script src="js/app.js?v=12"></script>
 </body>
 </html>

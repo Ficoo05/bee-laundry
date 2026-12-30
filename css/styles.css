@@ -2616,6 +2616,103 @@ img { max-width: 100%; display: block; }
 .hide-sm { display: none; }
 @media (min-width: 640px) { .hide-sm { display: inline-flex; } }
 
+/* Splash Loader */
+.bee-loader-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 35%, var(--cream) 0%, #ffffff 70%);
+  text-align: center;
+}
+
+.bee-loader-ring {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
+}
+
+.bee-loader-ring::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 3.5px solid var(--border);
+  border-top-color: var(--primary);
+  border-right-color: var(--honey);
+  animation: beeLoaderSpin 0.9s linear infinite;
+}
+
+.bee-loader-ring img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  animation: beeLoaderFloat 1.8s ease-in-out infinite;
+}
+
+.bee-loader-title {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--navy);
+}
+
+.bee-loader-sub {
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  color: var(--slate);
+  margin-top: -10px;
+}
+
+.bee-loader-bar {
+  width: 150px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+  position: relative;
+}
+
+.bee-loader-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--honey));
+  animation: beeLoaderSlide 1.15s ease-in-out infinite;
+}
+
+@keyframes beeLoaderSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes beeLoaderFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes beeLoaderSlide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(250%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bee-loader-ring::before,
+  .bee-loader-ring img,
+  .bee-loader-bar::after { animation: none; }
+}
+
 /* Print Area */
 .print-area { display: none; }
 @media print {

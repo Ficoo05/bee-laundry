@@ -19,10 +19,23 @@ const App = {
   reviewForm: { rating: 5, tags: ['Wangi & Rapi'], komentar: '' },
   reviewFilter: 'semua',
 
+  renderLoader() {
+    return `
+      <div class="bee-loader-screen" role="status" aria-live="polite" aria-label="Memuat Bee Laundry">
+        <div class="bee-loader-ring">
+          <img src="assets/bee-logo.svg" alt="Bee Laundry">
+        </div>
+        <div class="bee-loader-title">BEE LAUNDRY</div>
+        <div class="bee-loader-sub">Menyiapkan layanan...</div>
+        <div class="bee-loader-bar" aria-hidden="true"></div>
+      </div>
+    `;
+  },
+
   async init() {
     const root = document.getElementById('appRoot');
-    if (root) {
-      root.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:var(--font-body);color:var(--slate)">Memuat data Bee Laundry dari Supabase...</div>';
+    if (root && !root.querySelector('.bee-loader-screen')) {
+      root.innerHTML = this.renderLoader();
     }
     const tok = new URLSearchParams(location.search).get('token') || '';
     const res = await Store.init(tok);
@@ -41,7 +54,7 @@ const App = {
     this.render();
     this.setupScrollEffects();
     if (!res.ok) {
-      this.toast('Mode offline sementara: periksa koneksi / env Supabase');
+      this.toast('Koneksi server terganggu, menampilkan data sementara');
     }
   },
 
@@ -365,7 +378,7 @@ const App = {
     this.pubForm.nama = ''; this.pubForm.wa = ''; this.pubForm.alamat = ''; this.pubForm.catatan = '';
     this.trackedOrderId = res.result.orderId;
     this.render();
-    this.toast(`Pesanan ${res.result.kode} tercatat di Supabase! Menunggu konfirmasi Kasir.`);
+    this.toast(`Pesanan ${res.result.kode} tercatat! Menunggu konfirmasi Kasir.`);
     document.getElementById('cek-pesanan')?.scrollIntoView({ behavior: 'smooth' });
   },
 
@@ -488,7 +501,7 @@ const App = {
     this.portalTab = 'antrean';
     this.render();
     this.openOrderDetail(res.result.orderId);
-    this.toast(`Pesanan ${res.result.kode} berhasil disimpan ke Supabase!`);
+    this.toast(`Pesanan ${res.result.kode} berhasil dibuat!`);
   },
 
   /* Timbang Cucian */
@@ -731,7 +744,7 @@ const App = {
       cutoffSore: document.getElementById('sCutS').value || '16:00'
     });
     if (!res) return;
-    this.render(); this.toast('Pengaturan layanan & kloter disimpan ke Supabase!');
+    this.render(); this.toast('Pengaturan layanan & kloter disimpan!');
   },
   async addHoliday() {
     const tanggal = document.getElementById('holDate').value;
