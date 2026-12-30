@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <!-- 3-Tier Honey Gold Wave Gradients (Faithful to Reference 3-Layer Swirl) -->
+    <linearGradient id="waveOuter" x1="12" y1="92" x2="68" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#FFB703"/>
+    </linearGradient>
+    <linearGradient id="waveMid" x1="20" y1="90" x2="68" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#FFD15C"/>
+    </linearGradient>
+    <linearGradient id="waveInner" x1="25" y1="88" x2="66" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD166"/>
+      <stop offset="100%" stop-color="#FFE89E"/>
+    </linearGradient>
+    <!-- Fresh Laundry Water Ribbon & Bottom Arc -->
+    <linearGradient id="waterArc" x1="24" y1="94" x2="104" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B2545"/>
+      <stop offset="50%" stop-color="#14808A"/>
+      <stop offset="100%" stop-color="#22A6B3"/>
+    </linearGradient>
+    <linearGradient id="waterRibbon" x1="26" y1="88" x2="102" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14808A"/>
+      <stop offset="100%" stop-color="#58C9D4"/>
+    </linearGradient>
+    <linearGradient id="beeBodyGrad" x1="68" y1="36" x2="94" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE082"/>
+      <stop offset="55%" stop-color="#FFB703"/>
+      <stop offset="100%" stop-color="#E58E09"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 1. OUTER SWEEPING CRESCENT WAVE (Bottom-left sweeping up & over top) -->
+  <path
+    d="M27 92 C7 72, 10 34, 34 17 C47 8, 63 8, 69 16 C74 22, 70 33, 61 36 C43 39, 31 58, 27 92 Z"
+    fill="url(#waveOuter)"
+  />
+
+  <!-- 2. MIDDLE LAYERED WAVE CREST -->
+  <path
+    d="M27 92 C17 70, 23 44, 42 35 C52 30, 62 32, 65 39 C68 45, 63 53, 55 54 C42 56, 33 70, 27 92 Z"
+    fill="url(#waveMid)"
+  />
+
+  <!-- 3. INNER SOFT HONEY WAVE CREST -->
+  <path
+    d="M27 92 C24 75, 31 58, 46 53 C55 50, 63 53, 65 59 C67 65, 61 70, 54 70 C43 70, 34 78, 27 92 Z"
+    fill="url(#waveInner)"
+  />
+
+  <!-- 4. SLEEK HORIZONTAL WATER WAVE RIBBONS (Exact Reference Flow) -->
+  <path
+    d="M27 92 C44 74, 65 73, 84 78 C93 80.5, 101 80.5, 107 79 C104 83.5, 95 85.5, 83 83 C65 79, 46 78, 27 92 Z"
+    fill="url(#waterRibbon)"
+  />
+  <path
+    d="M27 92 C45 78, 64 79, 82 84.5 C91 87, 98 87, 103 86 C100 90, 91 91.5, 80 88.5 C63 83.5, 45 82, 27 92 Z"
+    fill="url(#waterArc)"
+    fill-opacity="0.88"
+  />
+
+  <!-- 5. CRISP BOTTOM CIRCULAR DRUM ARC -->
+  <path
+    d="M27 92 C45 107, 78 106, 97 91 L90 91 C74 102, 47 103, 30 91.5 Z"
+    fill="url(#waterArc)"
+  />
+
+  <!-- 6. FLOATING SOAP BUBBLES (Upper-Right Cluster Matching Reference) -->
+  <circle cx="80" cy="21" r="3.4" fill="#58C9D4"/>
+  <circle cx="96" cy="27" r="4.8" fill="#14808A"/>
+  <circle cx="103" cy="40" r="2.6" fill="#FFB703"/>
+  <circle cx="99" cy="52" r="3.2" fill="#58C9D4"/>
+  <circle cx="95" cy="67" r="4.2" fill="#7DD8E0"/>
+  <circle cx="84" cy="63" r="2.7" fill="#FFB703"/>
+  <circle cx="71" cy="57" r="2.5" fill="#14808A"/>
+
+  <!-- 7. SLEEK MINIMALIST BEE GLIDING AMONG THE BUBBLES -->
+  <g transform="translate(80, 44) rotate(-24)">
+    <!-- Translucent Water-Drop Wings -->
+    <ellipse cx="-2" cy="-10" rx="6.5" ry="9.5" transform="rotate(-18 -2 -10)" fill="#E6FAFA" stroke="#14808A" stroke-width="1.6"/>
+    <ellipse cx="6" cy="-9" rx="5.5" ry="8" transform="rotate(20 6 -9)" fill="#FFFFFF" stroke="#14808A" stroke-width="1.6"/>
+    <!-- Tapered Golden Bee Body -->
+    <ellipse cx="1" cy="2" rx="12" ry="8.5" fill="url(#beeBodyGrad)" stroke="#0B2545" stroke-width="1.8"/>
+    <!-- Crisp Deep Navy Stripes -->
+    <path d="M-3 -5.5 C-4.5 0, -4.5 4, -3 9.5" stroke="#0B2545" stroke-width="3" stroke-linecap="round"/>
+    <path d="M3.5 -6 C2 0, 2 4, 3.5 10" stroke="#0B2545" stroke-width="3" stroke-linecap="round"/>
+    <!-- Minimalist Head Accent & Antennae -->
+    <circle cx="9.2" cy="0.5" r="1.5" fill="#0B2545"/>
+    <path d="M10 -4 Q14 -9 17 -8" stroke="#0B2545" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="17.2" cy="-8" r="1.4" fill="#E58E09"/>
+  </g>
+</svg>

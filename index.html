@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Bee Laundry — Laundry Kiloan Lebih Praktis</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=9">
+</head>
+<body>
+  <!-- Root Dynamic App (Public Kago-Style Landing -> UC01 Login -> Exact Role Portals) -->
+  <div id="appRoot"></div>
+
+  <!-- Adaptive Sheet / Modal (Detail Pesanan, Login UC01, Logout UC02, Timbang UC07, Koreksi UC11) -->
+  <div class="k-backdrop" id="sheetBackdrop" hidden onclick="App.closeSheet()"></div>
+  <div class="k-sheet" id="kSheet" role="dialog" aria-modal="true" hidden>
+    <div class="k-sheet-head">
+      <h3 class="k-sheet-title" id="sheetTitle">Detail</h3>
+      <button type="button" class="k-icon-close" onclick="App.closeSheet()" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="k-sheet-body" id="sheetBody"></div>
+  </div>
+
+  <!-- Stacked Confirmation Dialog -->
+  <div class="k-backdrop z-top" id="modalBackdrop" hidden onclick="App.closeModal()"></div>
+  <div class="k-dialog" id="kDialog" role="dialog" aria-modal="true" hidden>
+    <div id="dialogContent"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="k-toast" id="kToast" role="status" aria-live="polite" hidden>
+    <span class="k-toast-dot"></span>
+    <span id="toastMsg">Tersimpan</span>
+  </div>
+
+  <!-- Print Area for Bag Labels & Receipts -->
+  <div class="print-area" id="printArea" aria-hidden="true"></div>
+
+  <script src="js/icons.js?v=9"></script>
+  <script src="js/data.js?v=9"></script>
+  <script src="js/views-public.js?v=9"></script>
+  <script src="js/views-portals.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
+</body>
+</html>

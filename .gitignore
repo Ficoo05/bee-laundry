@@ -1,0 +1,13 @@
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+.vercel/
+node_modules/
+
+# Unused draft assets (kept locally only)
+assets/bee-logo-3d.jpg
+assets/folded-laundry.svg
+assets/hero-store.svg
