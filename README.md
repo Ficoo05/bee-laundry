@@ -1,4 +1,4 @@
-# Bee Laundry — Website & Portal Operasional (UC01–UC21)
+# Bee Laundry — Website & Portal Operasional
 
 Website laundry kiloan berbasis web statis (HTML, CSS, JavaScript murni — tanpa perlu build/instalasi server) yang dirancang ramah pengguna untuk pelanggan maupun pemilik/pegawai laundry.
 
@@ -7,17 +7,17 @@ Website laundry kiloan berbasis web statis (HTML, CSS, JavaScript murni — tanp
 ## Fitur Utama
 
 ### Halaman Pelanggan (Tanpa Login)
-- **Pesan Antar-Jemput Online (UC04)** — pilih paket Reguler/Ekspres, opsi antar-jemput, dan slot kloter Pagi/Sore.
-- **Cek Status & Bayar QRIS (UC03 & UC15)** — pantau progres 5 tahap (*Diterima → Antrean → Dicuci → Siap Ambil → Dikembalikan Bersih*) lewat tautan bertoken WhatsApp.
-- **Ulasan Terverifikasi ala Shopee** — publik hanya bisa membaca (`#ulasan`). Form rating 1 pesanan = 1 ulasan baru terbuka di dalam nota **setelah cucian selesai dicuci, lunas, dan resmi dikembalikan bersih** ke tangan pelanggan.
+- **Pesan Antar-Jemput Online** — pilih paket Reguler/Ekspres, opsi antar-jemput, dan slot kloter Pagi/Sore.
+- **Cek Status & Bayar QRIS** — pantau progres 5 tahap (*Diterima → Antrean → Dicuci → Siap Ambil → Dikembalikan Bersih*) lewat tautan bertoken WhatsApp.
+- **Ulasan Terverifikasi** — publik hanya bisa membaca (`#ulasan`). Form rating 1 pesanan = 1 ulasan baru terbuka di dalam nota **setelah cucian selesai dicuci, lunas, dan resmi dikembalikan bersih** ke tangan pelanggan.
 
-### Portal Internal (UC01–UC21)
+### Portal Internal
 - **Kasir Manajerial** — terima pesanan online & ongkir, catat walk-in, antrean & serah terima bersih, verifikasi QRIS/tunai, jadwal kloter, buku pelanggan, & balas ulasan.
 - **Pegawai Operasional** — tugas kurir antar-jemput kloter, timbang cucian tiba di toko, dan antrean prioritas.
 - **Pemilik / Admin** — ringkasan usaha & grafik hari paling ramai Senin–Sabtu, unduh laporan Excel (`.csv`), kelola tarif/ongkir/tanggal merah, akun pegawai, dan balas ulasan 1-klik.
 - **Mode Huruf Besar (`Aa / Besar`)** — memudahkan pembacaan di HP maupun laptop.
 
-## Akun Demo Portal Internal
+## Akun Portal Internal
 | Peran | Username | Password |
 | :--- | :--- | :--- |
 | Pemilik / Admin | `pemilik` | `password123` |

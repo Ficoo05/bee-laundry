@@ -1,7 +1,5 @@
 /* ==========================================================================
-   Bee Laundry — Upgraded Boutique Elder-Friendly Internal Portals (UC01–UC21)
-   Laptop: Fixed Left Sidebar with Discord Squircle Icons + Spacious Cards
-   HP: Sticky Clean Topbar + Fixed Bottom Navigation Bar + Large Tap Buttons
+   Bee Laundry — Portal Internal Operasional
    ========================================================================== */
 
 const PortalViews = {
@@ -18,29 +16,29 @@ const PortalViews = {
     const kurirCnt = s.pesanan.filter(o => ['terjadwal_jemput', 'sudah_dijemput', 'terjadwal_antar'].includes(o.statusAntarJemput) && o.statusPengerjaan !== 'dibatalkan').length;
     const unrepliedRevCnt = (s.ulasan || []).filter(r => !r.disembunyikan && !r.balasan).length;
 
-    // Color-coded menus per role (Easy for Ibu-Ibu & older staff to recognize by color + icon!)
+    // Menu navigasi per peran
     const roleMenus = {
       kasir_manajerial: [
-        { id: 'online', label: 'Pesanan Online', short: 'Online', sub: 'Terima & atur ongkir (UC05)', icon: 'truck', color: 'sq-orange', count: onlineCnt },
-        { id: 'walkin', label: 'Catat Cucian Toko', short: 'Catat', sub: 'Pelanggan walk-in (UC06)', icon: 'plus', color: 'sq-navy', count: 0 },
+        { id: 'online', label: 'Pesanan Online', short: 'Online', sub: 'Terima & atur ongkir', icon: 'truck', color: 'sq-orange', count: onlineCnt },
+        { id: 'walkin', label: 'Catat Cucian Toko', short: 'Catat', sub: 'Pelanggan datang langsung', icon: 'plus', color: 'sq-navy', count: 0 },
         { id: 'antrean', label: 'Antrean & Cari', short: 'Cucian', sub: 'Timbang, cuci & serah terima', icon: 'washer', color: 'sq-indigo', count: activeWorkCnt },
-        { id: 'pembayaran', label: 'Cek Pembayaran', short: 'Bayar', sub: 'Verifikasi QRIS & tunai (UC16)', icon: 'qris', color: 'sq-green', count: qrisCnt },
-        { id: 'kloter', label: 'Jadwal Kloter', short: 'Kloter', sub: 'Atur Kloter Pagi/Sore (UC13)', icon: 'calendar', color: 'sq-amber', count: 0 },
-        { id: 'pelanggan', label: 'Buku Pelanggan', short: 'Kontak', sub: 'Cari WA & riwayat (UC17)', icon: 'users', color: 'sq-navy', count: 0 },
+        { id: 'pembayaran', label: 'Cek Pembayaran', short: 'Bayar', sub: 'Verifikasi QRIS & tunai', icon: 'qris', color: 'sq-green', count: qrisCnt },
+        { id: 'kloter', label: 'Jadwal Kloter', short: 'Kloter', sub: 'Atur Kloter Pagi/Sore', icon: 'calendar', color: 'sq-amber', count: 0 },
+        { id: 'pelanggan', label: 'Buku Pelanggan', short: 'Kontak', sub: 'Cari WA & riwayat', icon: 'users', color: 'sq-navy', count: 0 },
         { id: 'ulasan', label: 'Ulasan Pelanggan', short: 'Ulasan', sub: 'Baca & balas bintang pelanggan', icon: 'star', color: 'sq-amber', count: unrepliedRevCnt }
       ],
       operasional: [
-        { id: 'tugas_kloter', label: 'Tugas Antar-Jemput', short: 'Kurir', sub: 'Jalankan kloter lapangan (UC14)', icon: 'truck', color: 'sq-orange', count: kurirCnt },
-        { id: 'timbang', label: 'Timbang Cucian', short: 'Timbang', sub: 'Input berat tiba di toko (UC07)', icon: 'scale', color: 'sq-navy', count: weighCnt },
-        { id: 'antrean', label: 'Antrean Cucian', short: 'Antrean', sub: 'Urutan cuci prioritas (UC08–10)', icon: 'washer', color: 'sq-green', count: activeWorkCnt }
+        { id: 'tugas_kloter', label: 'Tugas Antar-Jemput', short: 'Kurir', sub: 'Jalankan kloter lapangan', icon: 'truck', color: 'sq-orange', count: kurirCnt },
+        { id: 'timbang', label: 'Timbang Cucian', short: 'Timbang', sub: 'Input berat tiba di toko', icon: 'scale', color: 'sq-navy', count: weighCnt },
+        { id: 'antrean', label: 'Antrean Cucian', short: 'Antrean', sub: 'Urutan cuci prioritas', icon: 'washer', color: 'sq-green', count: activeWorkCnt }
       ],
       pemilik: [
-        { id: 'dashboard', label: 'Ringkasan Usaha', short: 'Beranda', sub: 'Omzet & analitik kg (UC18)', icon: 'chart', color: 'sq-orange', count: 0 },
+        { id: 'dashboard', label: 'Ringkasan Usaha', short: 'Beranda', sub: 'Omzet & analitik kg', icon: 'chart', color: 'sq-orange', count: 0 },
         { id: 'ulasan', label: 'Ulasan Pelanggan', short: 'Ulasan', sub: 'Baca & balas bintang 1-klik', icon: 'star', color: 'sq-amber', count: unrepliedRevCnt },
-        { id: 'laporan', label: 'Laporan & Excel', short: 'Laporan', sub: 'Rekap & unduh CSV (UC19)', icon: 'download', color: 'sq-green', count: 0 },
-        { id: 'pelanggan', label: 'Buku Pelanggan', short: 'Pelanggan', sub: 'Data & riwayat WA (UC17)', icon: 'users', color: 'sq-navy', count: 0 },
-        { id: 'pengaturan', label: 'Tarif & Kloter', short: 'Tarif', sub: 'Harga, ongkir & libur (UC20)', icon: 'settings', color: 'sq-amber', count: 0 },
-        { id: 'pegawai', label: 'Akun Pegawai', short: 'Pegawai', sub: 'Kelola kasir & kurir (UC21)', icon: 'lock', color: 'sq-indigo', count: 0 }
+        { id: 'laporan', label: 'Laporan & Excel', short: 'Laporan', sub: 'Rekap & unduh CSV', icon: 'download', color: 'sq-green', count: 0 },
+        { id: 'pelanggan', label: 'Buku Pelanggan', short: 'Pelanggan', sub: 'Data & riwayat WA', icon: 'users', color: 'sq-navy', count: 0 },
+        { id: 'pengaturan', label: 'Tarif & Kloter', short: 'Tarif', sub: 'Harga, ongkir & libur', icon: 'settings', color: 'sq-amber', count: 0 },
+        { id: 'pegawai', label: 'Akun Pegawai', short: 'Pegawai', sub: 'Kelola kasir & kurir', icon: 'lock', color: 'sq-indigo', count: 0 }
       ]
     };
 
@@ -52,7 +50,7 @@ const PortalViews = {
 
     return `
       <div class="portal-shell">
-        <!-- LAPTOP FIXED LEFT SIDEBAR (Warm Boutique + Discord Squircle Menu) -->
+        <!-- Sidebar Portal -->
         <aside class="portal-sidebar" aria-label="Menu Portal Pegawai">
           <button type="button" class="k-brand" onclick="App.setPortalTab('${items[0].id}')">
             ${Icons.brandLogo()}
@@ -114,7 +112,7 @@ const PortalViews = {
             </div>
 
             <div class="portal-topbar-actions">
-              <button type="button" class="k-aa-toggle" onclick="App.toggleFontSize()" title="Perbesar huruf agar nyaman dibaca orang tua">
+              <button type="button" class="k-aa-toggle" onclick="App.toggleFontSize()" title="Ubah ukuran huruf">
                 <span class="k-aa-opt ${!s.pengaturan.largeText ? 'active' : ''}">Aa</span>
                 <span class="k-aa-opt ${s.pengaturan.largeText ? 'active' : ''}">Besar</span>
               </button>
@@ -169,7 +167,7 @@ const PortalViews = {
           </main>
         </div>
 
-        <!-- MOBILE FIXED BOTTOM NAV (Thumb-Friendly for Ibu-Ibu on HP) -->
+        <!-- Navigasi Bawah Mobile -->
         <nav class="portal-mobile-nav" aria-label="Navigasi HP Pegawai">
           ${items.slice(0, 5).map(it => `
             <button type="button" class="pm-nav-btn ${activeTab === it.id ? 'active' : ''}" onclick="App.setPortalTab('${it.id}')">
@@ -184,7 +182,7 @@ const PortalViews = {
   },
 
   /* ========================================================================
-     UC05: Konfirmasi Pesanan Online (Kasir Manajerial)
+     Konfirmasi Pesanan Online (Kasir Manajerial)
      ======================================================================== */
   tabOnlineUC05() {
     const list = Store.state.pesanan.filter(o => o.statusPengerjaan === 'menunggu_konfirmasi');
@@ -193,7 +191,7 @@ const PortalViews = {
         <div class="d-squircle lg sq-green" style="margin:0 auto 14px">${Icons.svg('checkCircle')}</div>
         <h3 style="margin:0 0 6px; font-family:var(--font-heading); color:var(--navy)">Semua Pesanan Online Sudah Beres!</h3>
         <p class="muted" style="margin:0 0 18px">Belum ada permintaan jemput baru dari pelanggan saat ini.</p>
-        <button type="button" class="k-btn k-btn-primary k-btn-sm" onclick="App.goPublic('#pesan')">Coba Buat Pesanan Online (UC04)</button>
+        <button type="button" class="k-btn k-btn-primary k-btn-sm" onclick="App.goPublic('#pesan')">Buat Pesanan Online</button>
       </div>`;
     }
     return `
@@ -226,7 +224,7 @@ const PortalViews = {
   },
 
   /* ========================================================================
-     UC06: Buat Pesanan Walk-In di Toko (Kasir Manajerial)
+     Buat Pesanan Walk-In di Toko (Kasir Manajerial)
      ======================================================================== */
   tabWalkinUC06() {
     const reg = Store.state.layanan[0];
@@ -329,7 +327,7 @@ const PortalViews = {
   },
 
   /* ========================================================================
-     UC07–UC12: Antrean Prioritas, Pencarian, Update Status & Serah Terima
+     Antrean Prioritas, Pencarian, Update Status & Serah Terima
      ======================================================================== */
   tabAntreanUC07_12(role) {
     const q = App.searchQuery.trim().toLowerCase();
@@ -408,7 +406,7 @@ const PortalViews = {
   },
 
   /* ========================================================================
-     UC16: Verifikasi QRIS & Catat Tunai (Kasir Manajerial)
+     Verifikasi QRIS & Catat Tunai (Kasir Manajerial)
      ======================================================================== */
   tabPembayaranUC16() {
     const qris = Store.state.pesanan.filter(o => o.statusPembayaran === 'menunggu_verifikasi' && o.statusPengerjaan !== 'dibatalkan');
@@ -460,7 +458,7 @@ const PortalViews = {
   },
 
   /* ========================================================================
-     UC13: Jadwal Kloter Antar-Jemput (Kasir Manajerial)
+     Jadwal Kloter Antar-Jemput (Kasir Manajerial)
      ======================================================================== */
   tabKloterUC13() {
     const todayKey = Store.toDateKey(new Date());
@@ -514,7 +512,7 @@ const PortalViews = {
   },
 
   /* ========================================================================
-     UC14 & UC07: Tugas Kurir Lapangan & Timbang (Pegawai Operasional)
+     Tugas Kurir Lapangan & Timbang (Pegawai Operasional)
      ======================================================================== */
   tabTugasKloterUC14() {
     const tasks = Store.state.pesanan
@@ -582,7 +580,7 @@ const PortalViews = {
   },
 
   /* ========================================================================
-     UC18: Ringkasan Usaha & Analitik Kilogram Senin–Sabtu (Pemilik / Admin)
+     Ringkasan Usaha & Analitik Kilogram Senin–Sabtu (Pemilik / Admin)
      ======================================================================== */
   tabDashboardUC18() {
     const s = Store.state;
@@ -641,7 +639,7 @@ const PortalViews = {
         <div class="k-card">
           <h3 style="margin:0 0 10px; font-family:var(--font-heading); color:var(--navy)">Saran Jadwal Pegawai</h3>
           <div class="k-card peach mb-12" style="padding:14px 16px; font-size:0.88rem; color:var(--navy)">
-            <strong>💡 Rekomendasi untuk Ibu:</strong> Hari <strong>${an.peak.full}</strong> paling ramai (rata-rata <strong>${an.peak.avgKg} kg/hari</strong>). Sebaiknya jadwalkan pegawai lebih lengkap di hari ${an.peak.full}.
+            <strong>Rekomendasi Jadwal:</strong> Hari <strong>${an.peak.full}</strong> paling ramai (rata-rata <strong>${an.peak.avgKg} kg/hari</strong>). Sebaiknya jadwalkan pegawai lebih lengkap di hari ${an.peak.full}.
           </div>
           <div class="tbl-wrap">
             <table class="k-table">
@@ -663,7 +661,7 @@ const PortalViews = {
   },
 
   /* ========================================================================
-     UC19, UC17, UC20, UC21 (Clean Elder-Friendly Styling)
+     Laporan, Pelanggan, Pengaturan & Pegawai
      ======================================================================== */
   tabLaporanUC19() {
     const period = App.reportPeriod;
@@ -878,7 +876,7 @@ const PortalViews = {
       </div>
 
       <div class="k-card cream mb-16" style="padding:14px 18px; font-size:0.88rem; color:var(--navy)">
-        <strong>Mudah untuk Ibu:</strong> Tidak perlu repot mengetik — cukup tekan salah satu <strong>Tombol Balasan Cepat</strong> di bawah ulasan pelanggan, maka balasan langsung tampil di halaman utama Bee Laundry.
+        <strong>Balas Lebih Cepat:</strong> Pilih salah satu <strong>Tombol Balasan Cepat</strong> di bawah ulasan pelanggan agar balasan langsung tampil di halaman utama.
       </div>
 
       <div class="grid-2">

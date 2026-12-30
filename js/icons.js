@@ -1,11 +1,9 @@
 /* ==========================================================================
-   Bee Laundry — Discord-Inspired Bold Solid Rounded Icons & Sticker Badges
-   Mudah dipahami sekali lihat oleh Gen Z & Milenial (Solid silhouettes,
-   plump rounded geometry, crisp negative-space cutouts, springy squircle hover)
+   Bee Laundry — Ikon & Aset SVG
    ========================================================================== */
 
 const Icons = {
-  /* Redesigned Circular Bee Laundry Wave & Bubbles Emblem (from User Reference) */
+  /* Logo Bee Laundry */
   brandLogo() {
     return `
       <span class="brand-emblem" aria-hidden="true">
@@ -101,7 +99,7 @@ const Icons = {
     `;
   },
 
-  /* Upgraded 3D Glossy Clay/Glass Icons for Services (#layanan) */
+  /* Ikon Layanan */
   richIcon(type) {
     const map = {
       reguler: `<img src="assets/icon-reguler-3d.jpg" alt="Ikon 3D Paket Reguler Bee Laundry">`,
@@ -111,7 +109,7 @@ const Icons = {
     return map[type] || map.reguler;
   },
 
-  /* Discord-Style Bold Solid Filled UI Icons (Instant Readability for Gen Z & Millennials) */
+  /* Ikon UI */
   svg(name) {
     const map = {
       arrowRight: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13m-5.5-5.5L18 12l-5.5 5.5"/></svg>`,
@@ -182,7 +180,7 @@ const Icons = {
     return `<span class="star-row" aria-label="${r} dari 5 bintang">${Array.from({ length: 5 }, (_, i) => `<span class="star-ic ${i < r ? 'on' : ''}" style="width:${size}px; height:${size}px">${this.svg('star')}</span>`).join('')}</span>`;
   },
 
-  /* Default Person Silhouette Avatar (WhatsApp / Instagram style) */
+  /* Avatar Default Pelanggan */
   personAvatar() {
     return `
       <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">

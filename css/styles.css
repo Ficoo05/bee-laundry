@@ -1,7 +1,5 @@
 /* ==========================================================================
-   Bee Laundry — Kago Laundry Aesthetic, Layout & Motion System
-   Palette: Deep Navy #082b4d · Burnt Orange #d06829 · Warm Cream #fbf4ed
-            Cool Ice #f6f9fc · Peach #fdeee4 · WhatsApp Green #1f6b43
+   Bee Laundry — Stylesheet Utama
    ========================================================================== */
 
 :root {
@@ -100,7 +98,7 @@ img { max-width: 100%; display: block; }
 .batik-strip { display: none; }
 
 /* ==========================================================================
-   Kago-Style Fixed Top Navbar
+   Navbar Utama
    ========================================================================== */
 .k-header {
   position: fixed;
@@ -321,7 +319,7 @@ img { max-width: 100%; display: block; }
 }
 
 /* ==========================================================================
-   Kago Pill Buttons & Micro-Interactions
+   Tombol & Interaksi
    ========================================================================== */
 .k-btn {
   display: inline-flex;
@@ -410,7 +408,7 @@ img { max-width: 100%; display: block; }
 .k-btn-danger:hover { background: var(--red); color: #ffffff; }
 
 /* ==========================================================================
-   HERO SECTION (Kago Laundry Exact Aesthetic + Animations!)
+   Bagian Hero & Animasi
    ========================================================================== */
 .hero-section {
   position: relative;
@@ -462,7 +460,7 @@ img { max-width: 100%; display: block; }
   }
 }
 
-/* Rotating Pill Reel Badge (Kago Laundry Signature Animation!) */
+/* Animasi Badge Hero */
 .hero-reel-pill {
   display: inline-flex;
   align-items: center;
@@ -859,7 +857,7 @@ img { max-width: 100%; display: block; }
   color: var(--slate);
 }
 
-/* Role Access Showcase Cards (Makes UC01-UC21 1-Click Accessible & Clear) */
+/* Kartu Akses Portal Internal */
 .role-access-card {
   background: #ffffff;
   border: 1px solid var(--border);
@@ -1082,7 +1080,7 @@ img { max-width: 100%; display: block; }
   .seal-icon svg { width: 34px; height: 34px; }
 }
 
-/* Scroll Cue Mouse (Kago Signature) */
+/* Indikator Scroll */
 .hero-scroll-cue {
   display: flex;
   justify-content: center;
@@ -1110,7 +1108,7 @@ img { max-width: 100%; display: block; }
 }
 
 /* ==========================================================================
-   Mobile Quick-Action Sheet (Kago-Style Warm Cream Sheet on HP!)
+   Menu Cepat Mobile
    ========================================================================== */
 .mobile-quick-sheet {
   display: block;
@@ -1172,7 +1170,7 @@ img { max-width: 100%; display: block; }
 .m-quick-icon svg { width: 21px; height: 21px; }
 
 /* ==========================================================================
-   Infinite Trust Marquee Band (Kago-Style)
+   Marquee Keunggulan
    ========================================================================== */
 .marquee-band {
   padding: 28px 0;
@@ -1230,7 +1228,7 @@ img { max-width: 100%; display: block; }
 /* ==========================================================================
    Sections: Services (#layanan), Pricing (#harga), Numbers, Order/Track (#pesan)
    ========================================================================== */
-/* Generous Kago-Style Vertical Rhythm & Editorial Breathing Room */
+/* Section & Tata Letak Vertikal */
 .k-section {
   padding: 86px 0;
 }
@@ -1363,7 +1361,7 @@ img { max-width: 100%; display: block; }
   flex: 1;
 }
 
-/* Transparent Pricing Split + Kago Tilted Card Stack */
+/* Bagian Harga & Kartu Miring */
 .split-2 {
   display: grid;
   grid-template-columns: 1fr;
@@ -1651,8 +1649,8 @@ img { max-width: 100%; display: block; }
 }
 
 /* ==========================================================================
-   INTERNAL ROLE PORTALS — Upgraded Boutique Elder-Friendly UI (HP & Laptop)
-   Laptop (>=960px): Fixed Left Sidebar with Discord Squircle Icons
+   Portal Internal (Desktop & Mobile)
+   Desktop (>=960px): Sidebar Kiri Tetap
    HP (<960px): Sticky Clean Topbar + Fixed Bottom Navigation Bar
    ========================================================================== */
 .portal-shell {
@@ -1712,7 +1710,7 @@ img { max-width: 100%; display: block; }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Mobile Fixed Bottom Bar for Admin / Staff (Big Easy Tap Targets for Ibu-Ibu) */
+/* Navigasi Bawah Mobile Portal */
 .portal-mobile-nav {
   position: fixed;
   bottom: 0;
@@ -1803,7 +1801,7 @@ img { max-width: 100%; display: block; }
   .portal-mobile-nav { display: none; }
 }
 
-/* Sidebar User Card & Colorful Discord Squircle Menu Items */
+/* Kartu Pengguna Sidebar & Item Menu */
 .side-user-card {
   margin: 16px 0;
   padding: 14px;
@@ -1892,7 +1890,7 @@ img { max-width: 100%; display: block; }
   color: var(--slate);
 }
 
-/* Upgraded 3D Glossy Glass-Bevel Discord Squircle Badges */
+/* Ikon Badge Squircle */
 .d-squircle {
   width: 40px;
   height: 40px;

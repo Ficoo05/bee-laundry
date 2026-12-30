@@ -1,7 +1,7 @@
 {
   "name": "Bee Laundry — Layanan Kiloan Praktis",
   "short_name": "Bee Laundry",
-  "description": "Website resmi Bee Laundry sesuai Use Case UC01-UC21 dengan tampilan elegan & mudah dipakai di HP maupun laptop",
+  "description": "Website resmi Bee Laundry — layanan laundry kiloan praktis dengan pemesanan antar-jemput dan pantau status online",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",

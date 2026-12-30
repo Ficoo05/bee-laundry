@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Bee Laundry — Unified Controller + Kago Scroll Reveal & Parallax Engine
+   Bee Laundry — Controller Aplikasi
    ========================================================================== */
 
 const App = {
@@ -24,7 +24,7 @@ const App = {
       || Store.state.kloter.find(k => k.status !== 'selesai');
     if (avail) this.pubForm.kloterId = avail.id;
 
-    // Jika URL punya ?token=... buka bagian Cek Status langsung (UC03)
+    // Jika URL memiliki ?token=..., buka pesanan terkait pada bagian Cek Status
     const tok = new URLSearchParams(location.search).get('token');
     if (tok) {
       const found = Store.state.pesanan.find(o => o.token === tok);
@@ -141,7 +141,7 @@ const App = {
   },
 
   openPortalGuide() {
-    this.openSheet('Panduan Singkat untuk Ibu & Pegawai', `
+    this.openSheet('Panduan Singkat Portal', `
       <p class="muted" style="margin:0 0 14px; font-size:0.9rem">
         Semua menu sudah diberi <strong>warna &amp; ikon berbeda</strong> agar mudah dihafal:
       </p>
@@ -192,10 +192,10 @@ const App = {
   },
 
   /* ========================================================================
-     UC01 & UC02: LOGIN OTOMATIS DETEKSI ROLE & KONFIRMASI LOGOUT
+     Login & Logout Portal Internal
      ======================================================================== */
   openLoginModal() {
-    this.openSheet('Masuk Portal Internal (UC01)', `
+    this.openSheet('Masuk Portal Internal', `
       <p class="muted" style="margin:0 0 14px; font-size:0.86rem">
         Sistem otomatis mengenali peran akun (<strong>Kasir Manajerial</strong>, <strong>Pegawai Operasional</strong>, atau <strong>Pemilik / Admin</strong>) tanpa perlu memilih role manual.
       </p>
@@ -203,18 +203,18 @@ const App = {
       <form onsubmit="App.submitLogin(event)" class="mb-16">
         <div class="f-group">
           <label class="f-label" for="lUser">Username</label>
-          <input class="f-input" id="lUser" placeholder="pemilik / kasir / operasional" required>
+          <input class="f-input" id="lUser" placeholder="Masukkan username" required>
         </div>
         <div class="f-group">
           <label class="f-label" for="lPass">Password</label>
-          <input class="f-input" id="lPass" type="password" placeholder="password123" required>
+          <input class="f-input" id="lPass" type="password" placeholder="Masukkan password" required>
         </div>
         <button type="submit" class="k-btn k-btn-primary k-btn-block">Login ke Portal</button>
       </form>
 
       <div class="summary-panel" style="margin-bottom:0">
         <div style="font-size:0.78rem; font-weight:800; color:var(--navy); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.08em">
-          Atau Masuk Cepat 1-Klik (Untuk Ibu &amp; Demo):
+          Atau Masuk Cepat 1-Klik:
         </div>
         <div style="display:flex; flex-direction:column; gap:8px">
           ${Store.state.users.filter(u => u.aktif).map(u => `
@@ -258,7 +258,7 @@ const App = {
 
   confirmLogout() {
     this.openDialog(`
-      <h3 style="margin:0 0 8px; font-family:var(--font-heading); color:var(--navy)">Keluar dari Website? (UC02)</h3>
+      <h3 style="margin:0 0 8px; font-family:var(--font-heading); color:var(--navy)">Keluar dari Portal?</h3>
       <p class="muted" style="margin:0 0 18px; font-size:0.88rem">Sesi login Anda akan diakhiri dan halaman operasional dikunci kembali.</p>
       <div class="row">
         <button type="button" class="k-btn k-btn-outline flex-1" onclick="App.closeModal()">Batal</button>
@@ -304,7 +304,7 @@ const App = {
   },
 
   /* ========================================================================
-     PUBLIC CUSTOMER ACTIONS (UC03, UC04, UC15)
+     Aksi Pelanggan Publik
      ======================================================================== */
   setPubField(k, v, rerender = false) {
     this.pubForm[k] = v;
@@ -352,7 +352,7 @@ const App = {
       statusPengerjaan: 'menunggu_konfirmasi', statusPembayaran: 'belum_bayar',
       metodeBayar: null, buktiQrisNominal: null, alasanTolakBayar: '', alasanBatal: '',
       dibuatPada: now, waktuDiterima: null, tenggatSelesai: null, waktuLunas: null, waktuSelesai: null,
-      logs: [{ waktu: now, pelaku: 'Pelanggan', ket: 'Mengajukan penjemputan online (UC04)' }]
+      logs: [{ waktu: now, pelaku: 'Pelanggan', ket: 'Mengajukan penjemputan online' }]
     });
     Store.save();
     this.pubForm.nama = ''; this.pubForm.wa = ''; this.pubForm.alamat = ''; this.pubForm.catatan = '';
@@ -377,18 +377,18 @@ const App = {
   },
 
   /* ========================================================================
-     PORTAL ACTIONS (UC05–UC21)
+     Aksi Portal Internal
      ======================================================================== */
   findOrder(id) { return Store.state.pesanan.find(o => o.id === id); },
   actor() { return Store.state.sessionUser?.nama || 'Admin'; },
 
-  /* UC05 */
+  /* Konfirmasi Pesanan Online */
   openConfirmOnline(id) {
     const o = this.findOrder(id); if (!o) return;
     this.confirmOngkir = 0;
     const p = Store.state.pengaturan;
     const kloters = Store.state.kloter.filter(k => k.status !== 'selesai');
-    this.openSheet(`Konfirmasi Online ${o.kode} (UC05)`, `
+    this.openSheet(`Konfirmasi Pesanan ${o.kode}`, `
       <div class="summary-panel" style="margin-top:0">
         <strong>${Utils.esc(o.namaPelanggan)}</strong> (${o.noWa})<br>
         <span class="muted" style="font-size:0.84rem">📍 ${Utils.esc(o.alamat)}</span>
@@ -433,7 +433,7 @@ const App = {
     Store.save(); this.closeSheet(); this.render(); this.toast(`${o.kode} diterima & dijadwalkan jemput!`);
   },
 
-  /* UC06 Walk-In */
+  /* Pesanan Walk-In */
   onWalkinName(val) {
     this.walkin.nama = val;
     const c = Store.state.pelanggan.find(p => p.nama.toLowerCase() === val.trim().toLowerCase());
@@ -482,10 +482,10 @@ const App = {
     this.toast(`Pesanan ${kode} berhasil dibuat!`);
   },
 
-  /* UC07 Timbang */
+  /* Timbang Cucian */
   openWeigh(id) {
     const o = this.findOrder(id); if (!o) return;
-    this.openSheet(`Timbang Cucian ${o.kode} (UC07)`, `
+    this.openSheet(`Timbang Cucian ${o.kode}`, `
       <div class="summary-panel" style="margin-top:0"><strong>${Utils.esc(o.namaPelanggan)}</strong> · Paket ${o.namaPaket} (${Utils.rupiah(o.tarifPerKg)}/kg)</div>
       <div class="grid-2">
         <div class="f-group"><label class="f-label">Berat Aktual (kg)</label><input class="f-input" id="tKg" type="number" step="0.1" min="0.1" value="3.5"></div>
@@ -511,7 +511,7 @@ const App = {
     Store.save(); this.closeSheet(); this.render(); this.toast(`Tagihan ${o.kode}: ${Utils.rupiah(o.totalTagihan)}`);
   },
 
-  /* UC09 & UC12 */
+  /* Update Status & Serah Terima */
   updateWorkStatus(id, next) {
     const o = this.findOrder(id); if (!o) return;
     o.statusPengerjaan = next;
@@ -520,16 +520,16 @@ const App = {
   },
   completeHandover(id) {
     const o = this.findOrder(id); if (!o) return;
-    if (o.statusPembayaran !== 'lunas') return this.toast('Terkunci! Pembayaran harus Lunas dulu (UC12)');
+    if (o.statusPembayaran !== 'lunas') return this.toast('Terkunci! Pembayaran harus Lunas terlebih dahulu');
     const now = new Date().toISOString();
     o.statusPengerjaan = 'selesai';
     o.statusAntarJemput = 'sudah_diambil';
     o.waktuSelesai = now;
-    o.logs.push({ waktu: now, pelaku: this.actor(), ket: 'Cucian bersih diserahkan ke pelanggan di toko (UC12) — ulasan terbuka' });
+    o.logs.push({ waktu: now, pelaku: this.actor(), ket: 'Cucian bersih diserahkan ke pelanggan di toko — ulasan terbuka' });
     Store.save(); this.closeSheet(); this.render(); this.toast(`Cucian bersih ${o.kode} diserahkan! Ulasan pelanggan kini terbuka ⭐`);
   },
 
-  /* UC16 */
+  /* Verifikasi Pembayaran */
   verifyQris(id, ok, reason = '') {
     const o = this.findOrder(id); if (!o) return;
     const now = new Date().toISOString();
@@ -562,7 +562,7 @@ const App = {
     Store.save(); this.render(); this.toast(`Lunas Tunai tercatat untuk ${o.kode}`);
   },
 
-  /* UC13 & UC14 */
+  /* Jadwal Kloter & Pengantaran */
   assignToKloter(id) {
     const o = this.findOrder(id);
     const k = Store.state.kloter.find(x => x.status !== 'selesai' && Utils.countKloter(x.id) < x.kapasitas);
@@ -580,7 +580,7 @@ const App = {
     o.statusAntarJemput = next;
     if (next === 'tiba_di_toko') o.waktuDiterima = now;
     if (next === 'sudah_diantar') { o.statusPengerjaan = 'selesai'; o.waktuSelesai = now; }
-    o.logs.push({ waktu: now, pelaku: this.actor(), ket: next === 'sudah_diantar' ? 'Cucian bersih sudah diantar & dikembalikan ke pelanggan (UC14) — ulasan terbuka' : `Lapangan (UC14): ${Utils.deliveryInfo(next)}` });
+    o.logs.push({ waktu: now, pelaku: this.actor(), ket: next === 'sudah_diantar' ? 'Cucian bersih sudah diantar & dikembalikan ke pelanggan — ulasan terbuka' : `Status kurir: ${Utils.deliveryInfo(next)}` });
     Store.save(); this.render();
     this.toast(next === 'sudah_diantar' ? `Cucian bersih ${o.kode} sudah diantar! Ulasan pelanggan kini terbuka ⭐` : `Status ${o.kode}: ${Utils.deliveryInfo(next)}`);
   },
@@ -602,7 +602,7 @@ const App = {
     Store.save(); this.closeModal(); this.render(); this.toast('Kendala gagal antar dicatat');
   },
 
-  /* UC10, UC11 Detail, Koreksi, Batal, Print, WA */
+  /* Detail Pesanan, Koreksi, Pembatalan, Cetak & WhatsApp */
   openOrderDetail(id) {
     const o = this.findOrder(id); if (!o) return;
     const isKasir = Store.state.sessionUser?.role === 'kasir_manajerial';
@@ -625,8 +625,8 @@ const App = {
 
       ${isKasir && o.statusPengerjaan !== 'selesai' && o.statusPengerjaan !== 'dibatalkan' ? `
         <div class="row mb-16">
-          ${o.beratAktual !== null ? `<button type="button" class="k-btn k-btn-outline k-btn-xs flex-1" onclick="App.promptCorrect(${o.id})">Koreksi Berat (UC11)</button>` : ''}
-          ${canCancel ? `<button type="button" class="k-btn k-btn-danger k-btn-xs flex-1" onclick="App.promptCancel(${o.id})">Batalkan Pesanan (UC11)</button>` : ''}
+          ${o.beratAktual !== null ? `<button type="button" class="k-btn k-btn-outline k-btn-xs flex-1" onclick="App.promptCorrect(${o.id})">Koreksi Berat</button>` : ''}
+          ${canCancel ? `<button type="button" class="k-btn k-btn-danger k-btn-xs flex-1" onclick="App.promptCancel(${o.id})">Batalkan Pesanan</button>` : ''}
         </div>
       ` : ''}
 
@@ -641,7 +641,7 @@ const App = {
   promptCorrect(id) {
     const o = this.findOrder(id);
     this.openDialog(`
-      <h3 style="margin:0 0 10px; font-family:var(--font-heading); color:var(--navy)">Koreksi Data ${o.kode} (UC11)</h3>
+      <h3 style="margin:0 0 10px; font-family:var(--font-heading); color:var(--navy)">Koreksi Data ${o.kode}</h3>
       <div class="f-group"><label class="f-label">Berat Baru (kg)</label><input class="f-input" id="kKg" type="number" step="0.1" value="${o.beratAktual}"></div>
       <div class="f-group"><label class="f-label">Alasan Koreksi (Wajib Audit)</label><input class="f-input" id="kWhy" placeholder="Misal: Salah ketik angka timbangan"></div>
       <div class="row"><button type="button" class="k-btn k-btn-outline flex-1" onclick="App.closeModal()">Batal</button><button type="button" class="k-btn k-btn-primary flex-1" onclick="App.submitCorrect(${id})">Simpan</button></div>
@@ -660,7 +660,7 @@ const App = {
   promptCancel(id) {
     const o = this.findOrder(id);
     this.openDialog(`
-      <h3 style="margin:0 0 8px; font-family:var(--font-heading); color:var(--navy)">Batalkan ${o.kode}? (UC11)</h3>
+      <h3 style="margin:0 0 8px; font-family:var(--font-heading); color:var(--navy)">Batalkan ${o.kode}?</h3>
       <input class="f-input mb-12" id="bWhy" placeholder="Alasan pembatalan (wajib)">
       <div class="row"><button type="button" class="k-btn k-btn-outline flex-1" onclick="App.closeModal()">Tidak</button><button type="button" class="k-btn k-btn-danger flex-1" onclick="App.submitCancel(${id})">Ya, Batalkan</button></div>
     `);
@@ -714,7 +714,7 @@ const App = {
     `).join(''));
   },
 
-  /* UC19 CSV */
+  /* Ekspor Laporan CSV */
   exportCSV(period) {
     const h = ['Kode', 'Tanggal Terima', 'Pelanggan', 'WA', 'Paket', 'Berat (kg)', 'Total Tagihan', 'Status', 'Pembayaran'];
     const rows = Store.state.pesanan.map(o => [o.kode, Utils.shortDate(o.dibuatPada), `"${o.namaPelanggan}"`, `"'${o.noWa}"`, o.namaPaket, o.beratAktual ?? '', o.totalTagihan ?? '', Utils.statusInfo(o.statusPengerjaan).label, Utils.payInfo(o.statusPembayaran).label]);
@@ -726,7 +726,7 @@ const App = {
     this.toast('Laporan Excel (.csv) berhasil diunduh!');
   },
 
-  /* UC20 */
+  /* Pengaturan Layanan & Libur */
   saveUC20() {
     const r = parseInt(document.getElementById('sReg').value, 10);
     const e = parseInt(document.getElementById('sExp').value, 10);
@@ -755,7 +755,7 @@ const App = {
     Store.save(); this.render(); this.toast('Tanggal merah dihapus');
   },
 
-  /* UC21 */
+  /* Kelola Akun Pegawai */
   addUserUC21(e) {
     e.preventDefault();
     const nama = document.getElementById('uNama').value.trim();
@@ -777,7 +777,7 @@ const App = {
     Store.save(); this.render(); this.toast(`${u.nama} ${u.aktif ? 'diaktifkan' : 'dinonaktifkan'}`);
   },
 
-  /* ULASAN & RATING TERVERIFIKASI (Khusus Pesanan Selesai — Seperti Shopee) */
+  /* Ulasan & Rating Terverifikasi */
   setReviewField(k, v, rerender = false) {
     this.reviewForm[k] = v;
     if (rerender) this.render();

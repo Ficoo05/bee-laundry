@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Bee Laundry — Data Store & Business Rules (100% Sesuai Use Case UC01–UC21)
+   Bee Laundry — Penyimpanan Data & Aturan Bisnis
    ========================================================================== */
 
 const STORAGE_KEY = 'bee_laundry_kago_uc_v1';
@@ -92,7 +92,7 @@ const Store = {
       { id: 2, nama: 'Ekspres', tarif: 10000, slaJam: 24, aktif: true }
     ];
 
-    // Akun Internal sesuai UC01 & UC21 (role: 'kasir_manajerial' | 'operasional' | 'pemilik')
+    // Akun Internal (role: 'kasir_manajerial' | 'operasional' | 'pemilik')
     const users = [
       { id: 1, nama: 'Ibu Hendrawati', username: 'pemilik', password: 'password123', role: 'pemilik', roleLabel: 'Pemilik / Admin', aktif: true },
       { id: 2, nama: 'Mbak Siti', username: 'kasir', password: 'password123', role: 'kasir_manajerial', roleLabel: 'Kasir Manajerial', aktif: true },
@@ -119,7 +119,7 @@ const Store = {
     let seq = 101;
     const weights = { 1: 11, 2: 9, 3: 13, 4: 10.5, 5: 17, 6: 21 };
 
-    // Data 4 minggu terakhir (Senin-Sabtu) untuk UC18 & UC19
+    // Data transaksi 4 minggu terakhir (Senin-Sabtu)
     for (let d = 26; d >= 1; d--) {
       const dt = new Date();
       dt.setDate(dt.getDate() - d);
@@ -171,7 +171,7 @@ const Store = {
     const t1040 = this.daysAgo(0, 10, 40);
     const t1110 = this.daysAgo(0, 11, 10);
 
-    // 1. Rina Kusuma — Siap Ambil + Bukti QRIS Menunggu Verifikasi (UC03, UC15, UC16)
+    // 1. Rina Kusuma — Siap Ambil + Bukti QRIS Menunggu Verifikasi
     const id1 = seq++; const k1 = `BEE-${String(id1).padStart(6, '0')}`;
     pesanan.push({
       id: id1, kode: k1, token: `tok-${id1}-rina`,
@@ -196,7 +196,7 @@ const Store = {
       ]
     });
 
-    // 2. Kak Nabila — Pesanan Online Menunggu Konfirmasi (UC05)
+    // 2. Kak Nabila — Pesanan Online Menunggu Konfirmasi
     const id2 = seq++; const k2 = `BEE-${String(id2).padStart(6, '0')}`;
     pesanan.push({
       id: id2, kode: k2, token: `tok-${id2}-nabila`,
@@ -213,7 +213,7 @@ const Store = {
       logs: [{ waktu: t1110, pelaku: 'Pelanggan', ket: 'Mengajukan jemput online (Kloter Sore)' }]
     });
 
-    // 3. Mas Dimas — Tiba di Toko, Menunggu Timbang (UC07)
+    // 3. Mas Dimas — Tiba di Toko, Menunggu Timbang
     const id3 = seq++; const k3 = `BEE-${String(id3).padStart(6, '0')}`;
     pesanan.push({
       id: id3, kode: k3, token: `tok-${id3}-dimas`,
@@ -233,7 +233,7 @@ const Store = {
       ]
     });
 
-    // 4. Pak Budi — Dalam Antrean Ekspres (UC08, UC09, UC16)
+    // 4. Pak Budi — Dalam Antrean Ekspres
     const id4 = seq++; const k4 = `BEE-${String(id4).padStart(6, '0')}`;
     pesanan.push({
       id: id4, kode: k4, token: `tok-${id4}-budi`,
@@ -252,7 +252,7 @@ const Store = {
       logs: [{ waktu: t0915, pelaku: 'Mbak Siti', ket: 'Pesanan walk-in dicatat (3,5 kg Ekspres)' }]
     });
 
-    // 5. Ibu Wulandari — Dalam Proses (UC09)
+    // 5. Ibu Wulandari — Dalam Proses
     const id5 = seq++; const k5 = `BEE-${String(id5).padStart(6, '0')}`;
     pesanan.push({
       id: id5, kode: k5, token: `tok-${id5}-wulan`,
@@ -274,7 +274,7 @@ const Store = {
       ]
     });
 
-    // 6. Ibu Ratna — Siap Ambil + Lunas + Terjadwal Antar Kloter Sore (UC12, UC13, UC14)
+    // 6. Ibu Ratna — Siap Ambil + Lunas + Terjadwal Antar Kloter Sore
     const id6 = seq++; const k6 = `BEE-${String(id6).padStart(6, '0')}`;
     pesanan.push({
       id: id6, kode: k6, token: `tok-${id6}-ratna`,
@@ -375,7 +375,7 @@ const Store = {
       nextUserId: 4,
       nextHolidayId: 3,
       nextReviewId: 5,
-      sessionUser: null, // Null = halaman publik pelanggan (UC03/04/15) tampil duluan!
+      sessionUser: null, // Null = halaman publik tampil pertama
       pengaturan,
       layanan,
       users,

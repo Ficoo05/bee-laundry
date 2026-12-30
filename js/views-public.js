@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Bee Laundry — Public Landing & Customer Flows (Kago UI + UC03, UC04, UC15)
+   Bee Laundry — Tampilan Publik & Alur Pelanggan
    ========================================================================== */
 
 const PublicViews = {
@@ -12,7 +12,7 @@ const PublicViews = {
     const openKloters = s.kloter.filter(k => k.status !== 'selesai');
     const f = App.pubForm;
 
-    // Order selected in UC03 / UC15 Tracking & QRIS box (mix active + returned clean unreviewed + returned clean reviewed)
+    // Pesanan terpilih pada kotak Cek Status & QRIS
     const activeOrders = s.pesanan.filter(o => !['selesai', 'dibatalkan'].includes(o.statusPengerjaan)).slice(-4).reverse();
     const doneUnreviewed = s.pesanan.filter(o => Utils.isReturnedClean(o) && !Utils.findReviewByOrder(o)).slice(-3).reverse();
     const doneReviewed = s.pesanan.filter(o => Utils.isReturnedClean(o) && !!Utils.findReviewByOrder(o)).slice(0, 2);
@@ -32,7 +32,7 @@ const PublicViews = {
     ];
 
     return `
-      <!-- Fixed Kago-Style Navbar -->
+      <!-- Navbar Utama -->
       <header class="k-header">
         <div class="k-header-inner">
           <a href="#beranda" class="k-brand" onclick="App.closeMobileMenu()">
@@ -74,24 +74,23 @@ const PublicViews = {
         </div>
       </header>
 
-      <!-- Mobile Floating Menu Overlay (Like Kago Mobile) -->
+      <!-- Menu Navigasi Mobile -->
       <div class="k-mobile-drawer" id="mobileDrawer" hidden>
         <a href="#beranda" onclick="App.closeMobileMenu()">Beranda</a>
         <a href="#layanan" onclick="App.closeMobileMenu()">Layanan Kiloan</a>
         <a href="#harga" onclick="App.closeMobileMenu()">Harga &amp; Jadwal Kloter</a>
-        <a href="#pesan" onclick="App.closeMobileMenu()">Pesan Antar-Jemput Online (UC04)</a>
-        <a href="#cek-pesanan" onclick="App.closeMobileMenu()">Cek Status &amp; Bayar QRIS (UC03/15)</a>
+        <a href="#pesan" onclick="App.closeMobileMenu()">Pesan Antar-Jemput Online</a>
+        <a href="#cek-pesanan" onclick="App.closeMobileMenu()">Cek Status &amp; Bayar QRIS</a>
         <a href="#ulasan" onclick="App.closeMobileMenu()">⭐ Ulasan &amp; Rating Pelanggan</a>
-        <button type="button" class="drawer-link" onclick="App.closeMobileMenu(); App.openLoginModal()">🔐 Masuk Portal Pegawai / Pemilik (UC01)</button>
+        <button type="button" class="drawer-link" onclick="App.closeMobileMenu(); App.openLoginModal()">🔐 Masuk Portal Pegawai / Pemilik</button>
         <a href="#pesan" class="k-btn k-btn-primary k-btn-block mt-8" onclick="App.closeMobileMenu()">Pesan Antar-Jemput Sekarang</a>
       </div>
 
-      <!-- 1. HERO SECTION (Unmistakably Bee Laundry + Live 60fps Animations!) -->
+      <!-- 1. Bagian Hero -->
       <section id="beranda" class="hero-section seigaiha-light">
         <div class="container">
           <div class="hero-grid">
             <div class="hero-copy">
-              <!-- Snappy Rotating Pill Reel Animation -->
               <div class="hero-reel-pill hero-anim d1">
                 <span class="reel-dot"></span>
                 <div class="reel-window">
@@ -139,7 +138,7 @@ const PublicViews = {
               </ul>
             </div>
 
-            <!-- Right Living Bee Laundry Storefront + Flying Bee + Bubbles + Spinning Mini Washer -->
+            <!-- Visual Toko Bee Laundry -->
             <div class="hero-visual-wrap hero-anim d6 ${App.videoPaused ? 'paused' : ''}" id="heroVisualWrap">
               ${Icons.flyingBee()}
               <div class="hero-photo-frame ${App.videoPaused ? 'paused' : ''}" id="heroVideoStage">
@@ -170,7 +169,7 @@ const PublicViews = {
         </div>
       </section>
 
-      <!-- Mobile Quick-Action Warm Cream Sheet (Inspired by Kago Mobile Linktree!) -->
+      <!-- Menu Cepat Mobile -->
       <section class="mobile-quick-sheet" aria-label="Menu Cepat HP">
         <a href="#pesan" class="m-quick-card">
           <div class="row">
@@ -203,7 +202,7 @@ const PublicViews = {
         <button type="button" class="m-quick-card" onclick="App.openLoginModal()">
           <div class="row">
             <span class="m-quick-icon navy">${Icons.svg('lock')}</span>
-            <div><strong style="display:block; font-size:0.94rem">Masuk Portal Pegawai / Ibu Pemilik</strong><span class="muted" style="font-size:0.78rem">Kasir · Operasional · Pemilik (UC01)</span></div>
+            <div><strong style="display:block; font-size:0.94rem">Masuk Portal Pegawai / Pemilik</strong><span class="muted" style="font-size:0.78rem">Kasir · Operasional · Pemilik</span></div>
           </div>
           ${Icons.svg('chevronRight')}
         </button>
@@ -256,7 +255,7 @@ const PublicViews = {
         </div>
       </section>
 
-      <!-- 3. SERVICES SECTION (#layanan — Kago 3-Col Staggered Reveal Cards) -->
+      <!-- 3. Bagian Layanan -->
       <section id="layanan" class="k-section ice">
         <div class="container">
           <div class="section-head reveal">
@@ -300,7 +299,7 @@ const PublicViews = {
         </div>
       </section>
 
-      <!-- 4. TRANSPARENT PRICING & KLOTER SECTION (#harga — Kago Tilted Card!) -->
+      <!-- 4. Bagian Harga & Kloter -->
       <section id="harga" class="k-section white">
         <div class="container">
           <div class="split-2">
@@ -329,12 +328,12 @@ const PublicViews = {
                 </a>
                 <button type="button" class="k-btn k-btn-navy" onclick="App.openLoginModal()">
                   ${Icons.svg('lock')}
-                  <span>Portal Pegawai (UC01)</span>
+                  <span>Portal Pegawai</span>
                 </button>
               </div>
             </div>
 
-            <!-- Kago Signature Tilted Pricing Card -->
+            <!-- Kartu Harga -->
             <div class="tilted-stack reveal" style="transition-delay:140ms">
               <div class="tilted-backplate"></div>
               <div class="tilted-card">
@@ -356,11 +355,11 @@ const PublicViews = {
         </div>
       </section>
 
-      <!-- 5. BEE LAUNDRY IN NUMBERS (Kago Dark Navy Glassmorphic Band) -->
+      <!-- 5. Ringkasan Keunggulan -->
       <section class="k-section seigaiha-dark">
         <div class="container">
           <div class="section-head reveal">
-            <span class="eyebrow light">Sistem Terpadu UC01–UC21</span>
+            <span class="eyebrow light">Keunggulan Layanan</span>
             <h2 class="section-h2 light">Rapi untuk pelanggan, mudah untuk pemilik.</h2>
             <div class="accent-bar"></div>
           </div>
@@ -385,7 +384,7 @@ const PublicViews = {
         </div>
       </section>
 
-      <!-- 6. FORM PESAN ONLINE (UC04) & CEK STATUS + QRIS (UC03 & UC15) -->
+      <!-- 6. Form Pesan Online & Cek Status -->
       <section id="pesan" class="k-section ice">
         <div class="container">
           <div class="section-head reveal">
@@ -395,11 +394,11 @@ const PublicViews = {
           </div>
 
           <div class="grid-2" style="align-items:start">
-            <!-- LEFT: UC04 Form Pemesanan Antar-Jemput Online -->
+            <!-- Form Pemesanan Antar-Jemput Online -->
             <form class="k-card reveal" onsubmit="App.submitPublicOrder(event)">
               <div class="between mb-12">
                 <div>
-                  <span class="badge badge-orange mb-8">UC04 · Tanpa Login</span>
+                  <span class="badge badge-orange mb-8">Pesan Tanpa Login</span>
                   <h3 style="margin:4px 0 0; font-family:var(--font-heading); font-size:1.3rem; color:var(--navy)">Form Pesan Antar-Jemput</h3>
                 </div>
               </div>
@@ -478,17 +477,17 @@ const PublicViews = {
               </button>
             </form>
 
-            <!-- RIGHT: UC03 Detail Pesanan Bertoken & UC15 Pembayaran QRIS -->
+            <!-- Detail Pesanan & Pembayaran QRIS -->
             <div id="cek-pesanan" class="k-card reveal" style="transition-delay:120ms">
               <div class="between mb-12">
                 <div>
-                  <span class="badge badge-navy mb-8">UC03 &amp; UC15 · Tautan Bertoken</span>
+                  <span class="badge badge-navy mb-8">Pantau Status &amp; QRIS</span>
                   <h3 style="margin:4px 0 0; font-family:var(--font-heading); font-size:1.3rem; color:var(--navy)">Detail Pesanan &amp; Bayar QRIS</h3>
                 </div>
               </div>
 
               <div class="f-group">
-                <label class="f-label" for="trackSelect">Pilih Contoh Tautan Pesanan Pelanggan</label>
+                <label class="f-label" for="trackSelect">Pilih Pesanan Pelanggan</label>
                 <select class="f-select" id="trackSelect" onchange="App.selectTrackedOrder(Number(this.value))">
                   ${trackList.map(o => {
                     const returned = Utils.isReturnedClean(o);
@@ -510,21 +509,20 @@ const PublicViews = {
       <!-- 6B. ULASAN & RATING PELANGGAN (#ulasan — Tanpa Login!) -->
       ${this.renderReviewsSection(revStats)}
 
-      <!-- 7. AKSES CEPAT PORTAL INTERNAL (UC01–UC21 — 1 Klik Langsung Masuk Sesuai Peran!) -->
+      <!-- 7. Portal Internal -->
       <section id="portal-internal" class="k-section white">
         <div class="container">
           <div class="section-head reveal">
             <span class="eyebrow">Portal Internal Bee Laundry</span>
             <h2 class="section-h2">Akses mudah untuk pemilik &amp; pegawai.</h2>
             <div class="accent-bar"></div>
-            <p class="muted" style="margin:0">Pilih peran Anda di bawah untuk langsung masuk (atau gunakan halaman Login Manual UC01 di kanan atas).</p>
+            <p class="muted" style="margin:0">Pilih peran Anda di bawah untuk masuk ke portal, atau gunakan tombol Masuk Pegawai di kanan atas.</p>
           </div>
 
           <div class="services-grid">
             <article class="role-access-card reveal" style="transition-delay:0ms">
               <div class="between">
                 <span class="d-squircle lg sq-orange">${Icons.svg('wallet')}</span>
-                <span class="badge badge-orange">UC05–UC13 · UC16–17</span>
               </div>
               <h3>Kasir Manajerial</h3>
               <p>Terima pesanan online &amp; ongkir, catat walk-in toko, cetak label kantong, verifikasi QRIS/tunai, atur kloter, dan serah terima.</p>
@@ -537,7 +535,6 @@ const PublicViews = {
             <article class="role-access-card reveal" style="transition-delay:100ms">
               <div class="between">
                 <span class="d-squircle lg sq-navy">${Icons.svg('truck')}</span>
-                <span class="badge badge-navy">UC07–UC10 · UC14</span>
               </div>
               <h3>Pegawai Operasional</h3>
               <p>Jalankan tugas antar-jemput kloter di HP, timbang cucian tiba di toko, lihat urutan antrean prioritas, dan perbarui status cuci.</p>
@@ -550,9 +547,8 @@ const PublicViews = {
             <article class="role-access-card reveal" style="transition-delay:200ms">
               <div class="between">
                 <span class="d-squircle lg sq-green">${Icons.svg('chart')}</span>
-                <span class="badge badge-green">UC17–UC21</span>
               </div>
-              <h3>Pemilik / Admin (Ibu)</h3>
+              <h3>Pemilik / Admin</h3>
               <p>Pantau omzet &amp; grafik hari teramai Senin–Sabtu, unduh laporan Excel/CSV, atur harga &amp; tanggal merah, serta kelola pegawai.</p>
               <button type="button" class="k-btn k-btn-wa k-btn-sm" style="align-self:flex-start" onclick="App.quickLogin('pemilik')">
                 <span>Masuk Portal Pemilik</span>
@@ -563,7 +559,7 @@ const PublicViews = {
         </div>
       </section>
 
-      <!-- FOOTER (Kago Minimalist Footer) -->
+      <!-- Footer -->
       <footer class="k-footer">
         <div class="container">
           <div class="k-footer-top">
@@ -642,7 +638,7 @@ const PublicViews = {
 
       ${o.totalTagihan !== null && o.statusPembayaran !== 'lunas' ? `
         <div class="k-card cream" style="padding:18px; text-align:center">
-          <strong style="display:block; font-family:var(--font-heading); color:var(--navy); margin-bottom:6px">Bayar QRIS Resmi Bee Laundry (UC15)</strong>
+          <strong style="display:block; font-family:var(--font-heading); color:var(--navy); margin-bottom:6px">Bayar QRIS Resmi Bee Laundry</strong>
           <div style="width:136px; height:136px; margin:8px auto 12px; background:#fff; border:2px solid var(--border); border-radius:14px; padding:10px; display:grid; grid-template-columns:repeat(5,1fr); gap:4px">
             ${Array.from({ length: 25 }, (_, i) => `<span style="border-radius:2px; background:${[0,1,2,4,5,7,10,12,13,14,16,18,20,21,22,24].includes(i) ? '#082b4d' : '#e5e0dc'}"></span>`).join('')}
           </div>
@@ -677,7 +673,7 @@ const PublicViews = {
             <span class="muted" style="font-size:0.79rem">
               ${isWashedWaitingReturn
                 ? 'Form rating masih terkunci. Penilaian baru terbuka otomatis setelah cucian bersih <strong>diserahkan di toko atau selesai diantar kurir</strong> ke tangan Anda.'
-                : 'Untuk mencegah ulasan palsu (seperti Shopee), bintang &amp; ulasan baru bisa diisi setelah cucian <strong>selesai dicuci dan dikembalikan secara bersih</strong> ke pelanggan.'}
+                : 'Untuk menjaga keaslian ulasan, bintang &amp; ulasan baru bisa diisi setelah cucian <strong>selesai dicuci dan dikembalikan secara bersih</strong> ke pelanggan.'}
             </span>
           </div>
         </div>
@@ -769,7 +765,7 @@ const PublicViews = {
             <span class="eyebrow">Ulasan Terverifikasi</span>
             <h2 class="section-h2">Rating jujur dari pelanggan asli.</h2>
             <div class="accent-bar"></div>
-            <p class="muted" style="margin:0">Seperti di Shopee, penilaian baru terbuka setelah cucian <strong>selesai dicuci dan dikembalikan secara bersih</strong> ke tangan pelanggan melalui tautan nota WhatsApp — bebas spam &amp; bom bintang 1.</p>
+            <p class="muted" style="margin:0">Penilaian baru terbuka setelah cucian <strong>selesai dicuci dan dikembalikan secara bersih</strong> ke tangan pelanggan melalui tautan nota WhatsApp — bebas ulasan palsu.</p>
           </div>
 
           <div class="grid-2" style="align-items:start">
@@ -797,7 +793,7 @@ const PublicViews = {
               </div>
 
               <div class="verified-policy-card">
-                <span class="verified-badge mb-8">${Icons.svg('checkCircle')}<span>100% Anti-Review Palsu (Sistem Shopee)</span></span>
+                <span class="verified-badge mb-8">${Icons.svg('checkCircle')}<span>100% Ulasan Pelanggan Terverifikasi</span></span>
                 <h3 style="margin:6px 0 8px; font-family:var(--font-heading); font-size:1.15rem; color:var(--navy)">Kapan Pelanggan Bisa Memberi Ulasan?</h3>
                 <p class="muted" style="margin:0 0 14px; font-size:0.86rem">
                   Orang yang belum memesan — atau cuciannya belum diterima kembali — tidak dapat memberi rating. Form terbuka otomatis setelah:
@@ -809,7 +805,7 @@ const PublicViews = {
                 </ol>
                 <button type="button" class="k-btn k-btn-primary k-btn-block mt-12" onclick="App.openCompletedOrderToReview()">
                   ${Icons.svg('star')}
-                  <span>${pendingCount ? 'Coba Nilai Cucian yg Sudah Dikembalikan' : 'Lihat Contoh Nota Cucian Dikembalikan'}</span>
+                  <span>${pendingCount ? 'Beri Penilaian Pesanan Selesai' : 'Lihat Nota Pesanan Selesai'}</span>
                 </button>
               </div>
             </div>
