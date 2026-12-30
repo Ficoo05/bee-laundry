@@ -2,46 +2,92 @@
    Bee Laundry — Penyimpanan Data & Aturan Bisnis
    ========================================================================== */
 
-const STORAGE_KEY = 'bee_laundry_kago_uc_v1';
+const FONT_PREF_KEY = 'bee_laundry_large_text_v1';
 
 const Store = {
   state: null,
+  offline: false,
 
-  init() {
+  getFontPref() {
+    try { return localStorage.getItem(FONT_PREF_KEY) === '1'; } catch (e) { return false; }
+  },
+
+  saveFontPref(val) {
+    try { localStorage.setItem(FONT_PREF_KEY, val ? '1' : '0'); } catch (e) {}
+  },
+
+  applyState(nextState) {
+    if (!nextState) return;
+    this.state = nextState;
+    if (this.state.pengaturan) {
+      this.state.pengaturan.largeText = this.getFontPref();
+    }
+  },
+
+  async init(token = '') {
+    const qs = token ? `?token=${encodeURIComponent(token)}` : '';
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        this.state = JSON.parse(raw);
-        let migrated = false;
-        if (!Array.isArray(this.state.ulasan) || !this.state.ulasan.some(r => r.pesananId)) {
-          const seed = this.createSeed();
-          this.state.ulasan = seed.ulasan;
-          this.state.nextReviewId = seed.nextReviewId;
-          migrated = true;
-        }
-        if (Array.isArray(this.state.pesanan)) {
-          this.state.pesanan.forEach(o => {
-            if (o.statusPengerjaan === 'selesai' && !['sudah_diantar', 'sudah_diambil'].includes(o.statusAntarJemput)) {
-              o.statusAntarJemput = ['jemput_antar', 'antar_saja'].includes(o.jenisAntarJemput) ? 'sudah_diantar' : 'sudah_diambil';
-              migrated = true;
-            }
-          });
-        }
-        if (migrated) this.save();
-        return;
+      const res = await fetch(`/api/bootstrap${qs}`, {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store'
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok || !json.state) {
+        throw new Error((json && json.error) || `HTTP ${res.status}`);
       }
-    } catch (e) {}
-    this.state = this.createSeed();
-    this.save();
+      this.offline = false;
+      this.applyState(json.state);
+      return { ok: true };
+    } catch (err) {
+      console.warn('[Store.init] Gagal memuat dari /api/bootstrap, memakai data fallback lokal:', err);
+      this.offline = true;
+      this.applyState(this.createSeed());
+      return { ok: false, error: err.message || 'Gagal terhubung ke server database' };
+    }
+  },
+
+  async auth(action, payload = {}) {
+    const res = await fetch('/api/auth', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, ...payload })
+    });
+    const json = await res.json().catch(() => ({ ok: false, error: 'Respons server tidak valid' }));
+    if (!res.ok || !json.ok) {
+      return { ok: false, error: json.error || `HTTP ${res.status}` };
+    }
+    this.offline = false;
+    this.applyState(json.state);
+    return { ok: true, user: json.user };
+  },
+
+  async action(action, payload = {}) {
+    const res = await fetch('/api/action', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, payload })
+    });
+    const json = await res.json().catch(() => ({ ok: false, error: 'Respons server tidak valid' }));
+    if (!res.ok || !json.ok) {
+      return { ok: false, error: json.error || `HTTP ${res.status}` };
+    }
+    this.offline = false;
+    this.applyState(json.state);
+    return { ok: true, result: json.result || {} };
   },
 
   save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {}
+    // Disimpan ke Supabase melalui Store.action(); hanya preferensi ukuran huruf yang disimpan lokal.
+    if (this.state && this.state.pengaturan) {
+      this.saveFontPref(!!this.state.pengaturan.largeText);
+    }
   },
 
-  resetDemo() {
-    this.state = this.createSeed();
-    this.save();
+  async resetDemo() {
+    await this.init();
   },
 
   toDateKey(d) {

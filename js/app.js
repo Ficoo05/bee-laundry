@@ -12,20 +12,26 @@ const App = {
   toastTimer: null,
   confirmOngkir: 0,
   videoPaused: false,
+  busy: false,
 
   pubForm: { nama: '', wa: '', alamat: '', catatan: '', layananId: 1, opsiAntar: 'jemput_antar', kloterId: null },
   walkin: { nama: '', wa: '', layananId: 1, berat: 3, kantong: 1, antar: false, lunas: false },
   reviewForm: { rating: 5, tags: ['Wangi & Rapi'], komentar: '' },
   reviewFilter: 'semua',
 
-  init() {
-    Store.init();
+  async init() {
+    const root = document.getElementById('appRoot');
+    if (root) {
+      root.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:var(--font-body);color:var(--slate)">Memuat data Bee Laundry dari Supabase...</div>';
+    }
+    const tok = new URLSearchParams(location.search).get('token') || '';
+    const res = await Store.init(tok);
+
     const avail = Store.state.kloter.find(k => k.status !== 'selesai' && Utils.countKloter(k.id) < k.kapasitas)
       || Store.state.kloter.find(k => k.status !== 'selesai');
     if (avail) this.pubForm.kloterId = avail.id;
 
     // Jika URL memiliki ?token=..., buka pesanan terkait pada bagian Cek Status
-    const tok = new URLSearchParams(location.search).get('token');
     if (tok) {
       const found = Store.state.pesanan.find(o => o.token === tok);
       if (found) this.trackedOrderId = found.id;
@@ -34,6 +40,27 @@ const App = {
     this.applyFontPref();
     this.render();
     this.setupScrollEffects();
+    if (!res.ok) {
+      this.toast('Mode offline sementara: periksa koneksi / env Supabase');
+    }
+  },
+
+  async runAction(action, payload = {}) {
+    if (this.busy) return null;
+    this.busy = true;
+    try {
+      const res = await Store.action(action, payload);
+      if (!res.ok) {
+        this.toast(res.error || 'Gagal menyimpan perubahan');
+        return null;
+      }
+      return res;
+    } catch (err) {
+      this.toast(err.message || 'Gagal terhubung ke server');
+      return null;
+    } finally {
+      this.busy = false;
+    }
   },
 
   applyFontPref() {
@@ -231,24 +258,30 @@ const App = {
     `);
   },
 
-  submitLogin(e) {
+  async submitLogin(e) {
     e.preventDefault();
     const u = document.getElementById('lUser').value.trim().toLowerCase();
     const p = document.getElementById('lPass').value;
-    const found = Store.state.users.find(x => x.username.toLowerCase() === u && x.password === p);
-    if (!found) return this.toast('Username atau password tidak cocok');
-    if (!found.aktif) return this.toast('Akun ini sudah dinonaktifkan oleh Pemilik');
-    this.completeLogin(found);
+    try {
+      const res = await Store.auth('login', { username: u, password: p });
+      if (!res.ok) return this.toast(res.error || 'Username atau password tidak cocok');
+      this.completeLogin(res.user);
+    } catch (err) {
+      this.toast(err.message || 'Gagal terhubung ke server');
+    }
   },
 
-  quickLogin(username) {
-    const found = Store.state.users.find(x => x.username === username && x.aktif);
-    if (found) this.completeLogin(found);
+  async quickLogin(username) {
+    try {
+      const res = await Store.auth('quick_login', { username });
+      if (!res.ok) return this.toast(res.error || 'Gagal masuk cepat');
+      this.completeLogin(res.user);
+    } catch (err) {
+      this.toast(err.message || 'Gagal terhubung ke server');
+    }
   },
 
   completeLogin(user) {
-    Store.state.sessionUser = user;
-    Store.save();
     this.portalTab = user.role === 'kasir_manajerial' ? 'online' : (user.role === 'operasional' ? 'tugas_kloter' : 'dashboard');
     this.closeSheet();
     this.render();
@@ -267,18 +300,16 @@ const App = {
     `);
   },
 
-  doLogout() {
-    Store.state.sessionUser = null;
-    Store.save();
+  async doLogout() {
+    await Store.auth('logout');
     this.closeModal();
     this.render();
     window.scrollTo({ top: 0, behavior: 'instant' });
     this.toast('Anda berhasil keluar (Logout)');
   },
 
-  goPublic(hash = '') {
-    Store.state.sessionUser = null;
-    Store.save();
+  async goPublic(hash = '') {
+    await Store.auth('logout');
     this.render();
     if (hash) setTimeout(() => document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' }), 60);
     else window.scrollTo({ top: 0, behavior: 'instant' });
@@ -316,62 +347,52 @@ const App = {
     this.render();
   },
 
-  upsertCustomer(nama, wa, alamat = '') {
-    const clean = Utils.normalizeWa(wa);
-    let c = Store.state.pelanggan.find(p => p.wa === clean);
-    if (!c) {
-      c = { id: Store.state.nextCustomerId++, nama: nama.trim(), wa: clean, alamat: alamat.trim() };
-      Store.state.pelanggan.push(c);
-    } else {
-      c.nama = nama.trim();
-      if (alamat.trim()) c.alamat = alamat.trim();
-    }
-    return c;
-  },
-
-  submitPublicOrder(e) {
+  async submitPublicOrder(e) {
     e.preventDefault();
     const f = this.pubForm;
     const wa = Utils.normalizeWa(f.wa);
     if (!f.nama.trim() || wa.length < 9 || !f.alamat.trim()) return this.toast('Mohon isi nama, WA aktif, dan alamat lengkap');
-    const cust = this.upsertCustomer(f.nama, wa, f.alamat);
-    const lay = Store.state.layanan.find(l => l.id === f.layananId) || Store.state.layanan[0];
-    const now = new Date().toISOString();
-    const id = Store.state.nextOrderId++;
-    const kode = `BEE-${String(id).padStart(6, '0')}`;
-
-    Store.state.pesanan.unshift({
-      id, kode, token: `tok-${id}-${Math.random().toString(36).slice(2, 7)}`,
-      pelangganId: cust.id, namaPelanggan: cust.nama, noWa: cust.wa,
-      alamat: f.alamat.trim(), catatanLokasi: f.catatan.trim(),
-      layananId: lay.id, namaPaket: lay.nama, tarifPerKg: lay.tarif, slaJam: lay.slaJam,
-      jalurOrder: 'online', jenisAntarJemput: f.opsiAntar, jarakKm: null,
-      kloterJemputId: f.kloterId, kloterAntarId: null, statusAntarJemput: 'menunggu_konfirmasi',
-      beratAktual: null, jumlahKantong: 0, kantong: [],
-      biayaLaundry: null, biayaOngkir: 0, totalTagihan: null,
-      statusPengerjaan: 'menunggu_konfirmasi', statusPembayaran: 'belum_bayar',
-      metodeBayar: null, buktiQrisNominal: null, alasanTolakBayar: '', alasanBatal: '',
-      dibuatPada: now, waktuDiterima: null, tenggatSelesai: null, waktuLunas: null, waktuSelesai: null,
-      logs: [{ waktu: now, pelaku: 'Pelanggan', ket: 'Mengajukan penjemputan online' }]
+    const res = await this.runAction('create_public_order', {
+      nama: f.nama.trim(),
+      wa,
+      alamat: f.alamat.trim(),
+      catatan: f.catatan.trim(),
+      layananId: f.layananId,
+      opsiAntar: f.opsiAntar,
+      kloterId: f.kloterId
     });
-    Store.save();
+    if (!res) return;
     this.pubForm.nama = ''; this.pubForm.wa = ''; this.pubForm.alamat = ''; this.pubForm.catatan = '';
-    this.trackedOrderId = id;
+    this.trackedOrderId = res.result.orderId;
     this.render();
-    this.toast(`Pesanan ${kode} tercatat! Menunggu konfirmasi Kasir.`);
+    this.toast(`Pesanan ${res.result.kode} tercatat di Supabase! Menunggu konfirmasi Kasir.`);
     document.getElementById('cek-pesanan')?.scrollIntoView({ behavior: 'smooth' });
   },
 
-  submitCustomerQris(id) {
+  readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
+      reader.readAsDataURL(file);
+    });
+  },
+
+  async submitCustomerQris(id) {
     const o = this.findOrder(id); if (!o) return;
-    const now = new Date().toISOString();
-    o.statusPembayaran = 'menunggu_verifikasi';
-    o.metodeBayar = 'qris';
-    o.buktiQrisNominal = o.totalTagihan;
-    o.buktiQrisWaktu = now;
-    o.alasanTolakBayar = '';
-    o.logs.push({ waktu: now, pelaku: 'Pelanggan', ket: `Mengunggah bukti QRIS (${Utils.rupiah(o.totalTagihan)})` });
-    Store.save();
+    const fileInput = document.getElementById('qrisFileUpload');
+    let imageBase64 = null;
+    if (fileInput && fileInput.files && fileInput.files[0]) {
+      const file = fileInput.files[0];
+      if (file.size > 5 * 1024 * 1024) return this.toast('Ukuran gambar maksimal 5 MB');
+      try {
+        imageBase64 = await this.readFileAsDataUrl(file);
+      } catch (err) {
+        return this.toast(err.message);
+      }
+    }
+    const res = await this.runAction('submit_qris', { orderId: id, imageBase64 });
+    if (!res) return;
     this.render();
     this.toast(`Bukti QRIS ${o.kode} terkirim! Menunggu verifikasi Kasir.`);
   },
@@ -422,15 +443,19 @@ const App = {
     document.getElementById('ong0')?.classList.toggle('selected', v === 0);
     document.getElementById('ong1')?.classList.toggle('selected', v > 0);
   },
-  submitConfirmOnline(id) {
+  async submitConfirmOnline(id) {
     const o = this.findOrder(id);
     const km = parseFloat(document.getElementById('cKm').value) || 0;
     const kid = parseInt(document.getElementById('cKloter').value, 10);
     if (km > Store.state.pengaturan.maksJarakKm) return this.toast(`Jarak melebihi ${Store.state.pengaturan.maksJarakKm} km!`);
-    o.jarakKm = km; o.biayaOngkir = this.confirmOngkir; o.kloterJemputId = kid;
-    o.statusPengerjaan = 'menunggu_timbang'; o.statusAntarJemput = 'terjadwal_jemput';
-    o.logs.push({ waktu: new Date().toISOString(), pelaku: this.actor(), ket: `Dikonfirmasi (${km} km, ongkir ${Utils.rupiah(o.biayaOngkir)})` });
-    Store.save(); this.closeSheet(); this.render(); this.toast(`${o.kode} diterima & dijadwalkan jemput!`);
+    const res = await this.runAction('confirm_online', {
+      orderId: id,
+      jarakKm: km,
+      biayaOngkir: this.confirmOngkir,
+      kloterId: kid
+    });
+    if (!res) return;
+    this.closeSheet(); this.render(); this.toast(`${o.kode} diterima & dijadwalkan jemput!`);
   },
 
   /* Pesanan Walk-In */
@@ -444,42 +469,26 @@ const App = {
     this.walkin[k] = Math.max(minVal, Math.round(((Number(this.walkin[k]) || 0) + delta) * 10) / 10);
     this.render();
   },
-  submitWalkin(e) {
+  async submitWalkin(e) {
     e.preventDefault();
     const w = this.walkin;
     const wa = Utils.normalizeWa(w.wa);
     if (!w.nama.trim() || wa.length < 9 || !w.berat || w.berat <= 0) return this.toast('Isi nama, WA valid, dan berat > 0 kg');
-    const cust = this.upsertCustomer(w.nama, wa);
-    const lay = Store.state.layanan.find(l => l.id === w.layananId) || Store.state.layanan[0];
-    const now = new Date().toISOString();
-    const id = Store.state.nextOrderId++;
-    const kode = `BEE-${String(id).padStart(6, '0')}`;
-    const cuci = Math.round(w.berat * lay.tarif);
-    const ongkir = w.antar ? Store.state.pengaturan.ongkirJauh : 0;
-    const total = cuci + ongkir;
-    const bag = Math.max(1, parseInt(w.kantong, 10) || 1);
-
-    Store.state.pesanan.unshift({
-      id, kode, token: `tok-${id}-${Math.random().toString(36).slice(2, 7)}`,
-      pelangganId: cust.id, namaPelanggan: cust.nama, noWa: cust.wa, alamat: cust.alamat || '', catatanLokasi: '',
-      layananId: lay.id, namaPaket: lay.nama, tarifPerKg: lay.tarif, slaJam: lay.slaJam,
-      jalurOrder: 'walk_in', jenisAntarJemput: w.antar ? 'antar_saja' : 'ambil_sendiri', jarakKm: 0,
-      kloterJemputId: null, kloterAntarId: null, statusAntarJemput: 'tidak_ada',
-      beratAktual: w.berat, jumlahKantong: bag, kantong: Array.from({ length: bag }, (_, i) => `${kode}-${i + 1}`),
-      biayaLaundry: cuci, biayaOngkir: ongkir, totalTagihan: total,
-      statusPengerjaan: 'dalam_antrean', statusPembayaran: w.lunas ? 'lunas' : 'belum_bayar',
-      metodeBayar: w.lunas ? 'tunai' : null, buktiQrisNominal: null, alasanTolakBayar: '', alasanBatal: '',
-      dibuatPada: now, waktuDiterima: now,
-      tenggatSelesai: Store.calcDeadline(now, lay.slaJam, Store.state.pengaturan.hariLibur),
-      waktuLunas: w.lunas ? now : null, waktuSelesai: null,
-      logs: [{ waktu: now, pelaku: this.actor(), ket: `Pesanan toko dicatat (${w.berat} kg, ${bag} kantong)` }]
+    const res = await this.runAction('create_walkin', {
+      nama: w.nama.trim(),
+      wa,
+      layananId: w.layananId,
+      berat: w.berat,
+      kantong: w.kantong,
+      antar: w.antar,
+      lunas: w.lunas
     });
-    Store.save();
+    if (!res) return;
     this.walkin = { nama: '', wa: '', layananId: 1, berat: 3, kantong: 1, antar: false, lunas: false };
     this.portalTab = 'antrean';
     this.render();
-    this.openOrderDetail(id);
-    this.toast(`Pesanan ${kode} berhasil dibuat!`);
+    this.openOrderDetail(res.result.orderId);
+    this.toast(`Pesanan ${res.result.kode} berhasil disimpan ke Supabase!`);
   },
 
   /* Timbang Cucian */
@@ -494,55 +503,38 @@ const App = {
       <button type="button" class="k-btn k-btn-primary k-btn-block" onclick="App.submitWeigh(${o.id})">Simpan Berat &amp; Masukkan Antrean</button>
     `);
   },
-  submitWeigh(id) {
+  async submitWeigh(id) {
     const o = this.findOrder(id);
     const kg = parseFloat(document.getElementById('tKg').value);
     const bag = Math.max(1, parseInt(document.getElementById('tBag').value, 10) || 1);
     if (!kg || kg <= 0) return this.toast('Berat harus lebih dari 0 kg');
-    const now = new Date().toISOString();
-    o.beratAktual = kg; o.jumlahKantong = bag;
-    o.kantong = Array.from({ length: bag }, (_, i) => `${o.kode}-${i + 1}`);
-    o.biayaLaundry = Math.round(kg * o.tarifPerKg);
-    o.totalTagihan = o.biayaLaundry + (o.biayaOngkir || 0);
-    o.waktuDiterima = o.waktuDiterima || now;
-    o.tenggatSelesai = Store.calcDeadline(o.waktuDiterima, o.slaJam, Store.state.pengaturan.hariLibur);
-    o.statusPengerjaan = 'dalam_antrean'; o.statusAntarJemput = 'tiba_di_toko';
-    o.logs.push({ waktu: now, pelaku: this.actor(), ket: `Ditimbang ${kg} kg (${bag} kantong). Total ${Utils.rupiah(o.totalTagihan)}` });
-    Store.save(); this.closeSheet(); this.render(); this.toast(`Tagihan ${o.kode}: ${Utils.rupiah(o.totalTagihan)}`);
+    const res = await this.runAction('weigh_order', { orderId: id, berat: kg, kantong: bag });
+    if (!res) return;
+    this.closeSheet(); this.render(); this.toast(`Tagihan ${o.kode}: ${Utils.rupiah(res.result.totalTagihan)}`);
   },
 
   /* Update Status & Serah Terima */
-  updateWorkStatus(id, next) {
+  async updateWorkStatus(id, next) {
     const o = this.findOrder(id); if (!o) return;
-    o.statusPengerjaan = next;
-    o.logs.push({ waktu: new Date().toISOString(), pelaku: this.actor(), ket: `Status diubah ke ${Utils.statusInfo(next).label}` });
-    Store.save(); this.render(); this.toast(`${o.kode} → ${Utils.statusInfo(next).label}`);
+    const res = await this.runAction('update_work_status', { orderId: id, nextStatus: next });
+    if (!res) return;
+    this.render(); this.toast(`${o.kode} → ${Utils.statusInfo(next).label}`);
   },
-  completeHandover(id) {
+  async completeHandover(id) {
     const o = this.findOrder(id); if (!o) return;
     if (o.statusPembayaran !== 'lunas') return this.toast('Terkunci! Pembayaran harus Lunas terlebih dahulu');
-    const now = new Date().toISOString();
-    o.statusPengerjaan = 'selesai';
-    o.statusAntarJemput = 'sudah_diambil';
-    o.waktuSelesai = now;
-    o.logs.push({ waktu: now, pelaku: this.actor(), ket: 'Cucian bersih diserahkan ke pelanggan di toko — ulasan terbuka' });
-    Store.save(); this.closeSheet(); this.render(); this.toast(`Cucian bersih ${o.kode} diserahkan! Ulasan pelanggan kini terbuka ⭐`);
+    const res = await this.runAction('complete_handover', { orderId: id });
+    if (!res) return;
+    this.closeSheet(); this.render(); this.toast(`Cucian bersih ${o.kode} diserahkan! Ulasan pelanggan kini terbuka ⭐`);
   },
 
   /* Verifikasi Pembayaran */
-  verifyQris(id, ok, reason = '') {
+  async verifyQris(id, ok, reason = '') {
     const o = this.findOrder(id); if (!o) return;
-    const now = new Date().toISOString();
-    if (ok) {
-      o.statusPembayaran = 'lunas'; o.metodeBayar = 'qris'; o.waktuLunas = now; o.alasanTolakBayar = '';
-      o.logs.push({ waktu: now, pelaku: this.actor(), ket: `QRIS diverifikasi Lunas (${Utils.rupiah(o.totalTagihan)})` });
-      this.toast(`QRIS ${o.kode} resmi Lunas!`);
-    } else {
-      o.statusPembayaran = 'pembayaran_ditolak'; o.alasanTolakBayar = reason || 'Dana belum masuk / nominal tidak sesuai';
-      o.logs.push({ waktu: now, pelaku: this.actor(), ket: `QRIS ditolak: ${o.alasanTolakBayar}` });
-      this.toast(`Bukti QRIS ${o.kode} ditolak`);
-    }
-    Store.save(); this.closeModal(); this.closeSheet(); this.render();
+    const res = await this.runAction('verify_qris', { orderId: id, ok, reason });
+    if (!res) return;
+    this.closeModal(); this.closeSheet(); this.render();
+    this.toast(ok ? `QRIS ${o.kode} resmi Lunas!` : `Bukti QRIS ${o.kode} ditolak`);
   },
   promptRejectQris(id) {
     this.openDialog(`
@@ -554,34 +546,29 @@ const App = {
       </div>
     `);
   },
-  payCash(id) {
+  async payCash(id) {
     const o = this.findOrder(id); if (!o) return;
-    const now = new Date().toISOString();
-    o.statusPembayaran = 'lunas'; o.metodeBayar = 'tunai'; o.waktuLunas = now;
-    o.logs.push({ waktu: now, pelaku: this.actor(), ket: `Lunas Tunai dicatat (${Utils.rupiah(o.totalTagihan)})` });
-    Store.save(); this.render(); this.toast(`Lunas Tunai tercatat untuk ${o.kode}`);
+    const res = await this.runAction('pay_cash', { orderId: id });
+    if (!res) return;
+    this.render(); this.toast(`Lunas Tunai tercatat untuk ${o.kode}`);
   },
 
   /* Jadwal Kloter & Pengantaran */
-  assignToKloter(id) {
+  async assignToKloter(id) {
     const o = this.findOrder(id);
-    const k = Store.state.kloter.find(x => x.status !== 'selesai' && Utils.countKloter(x.id) < x.kapasitas);
-    if (!o || !k) return this.toast('Kuota kloter sudah penuh (maks 3 tujuan)');
-    o.kloterAntarId = k.id; o.statusAntarJemput = 'terjadwal_antar';
-    o.logs.push({ waktu: new Date().toISOString(), pelaku: this.actor(), ket: `Dijadwalkan antar (${k.tanggal} ${k.sesi})` });
-    Store.save(); this.render(); this.toast(`${o.kode} dijadwalkan antar!`);
+    if (!o) return;
+    const res = await this.runAction('assign_kloter', { orderId: id });
+    if (!res) return;
+    this.render(); this.toast(`${o.kode} dijadwalkan antar!`);
   },
-  advanceDelivery(id, next) {
+  async advanceDelivery(id, next) {
     const o = this.findOrder(id); if (!o) return;
     if (next === 'sudah_diantar' && o.statusPembayaran !== 'lunas') {
       return this.toast('Terkunci! Pembayaran harus Lunas dulu sebelum selesai diantar');
     }
-    const now = new Date().toISOString();
-    o.statusAntarJemput = next;
-    if (next === 'tiba_di_toko') o.waktuDiterima = now;
-    if (next === 'sudah_diantar') { o.statusPengerjaan = 'selesai'; o.waktuSelesai = now; }
-    o.logs.push({ waktu: now, pelaku: this.actor(), ket: next === 'sudah_diantar' ? 'Cucian bersih sudah diantar & dikembalikan ke pelanggan — ulasan terbuka' : `Status kurir: ${Utils.deliveryInfo(next)}` });
-    Store.save(); this.render();
+    const res = await this.runAction('advance_delivery', { orderId: id, nextStatus: next });
+    if (!res) return;
+    this.render();
     this.toast(next === 'sudah_diantar' ? `Cucian bersih ${o.kode} sudah diantar! Ulasan pelanggan kini terbuka ⭐` : `Status ${o.kode}: ${Utils.deliveryInfo(next)}`);
   },
   promptFailDeliver(id) {
@@ -594,12 +581,12 @@ const App = {
       </div>
     `);
   },
-  submitFail(id) {
+  async submitFail(id) {
     const o = this.findOrder(id); const r = document.getElementById('fWhy').value.trim();
     if (!o || !r) return;
-    o.statusAntarJemput = 'gagal_diantar'; o.kloterAntarId = null;
-    o.logs.push({ waktu: new Date().toISOString(), pelaku: this.actor(), ket: `Gagal Diantar: ${r}` });
-    Store.save(); this.closeModal(); this.render(); this.toast('Kendala gagal antar dicatat');
+    const res = await this.runAction('fail_delivery', { orderId: id, reason: r });
+    if (!res) return;
+    this.closeModal(); this.render(); this.toast('Kendala gagal antar dicatat');
   },
 
   /* Detail Pesanan, Koreksi, Pembatalan, Cetak & WhatsApp */
@@ -647,15 +634,13 @@ const App = {
       <div class="row"><button type="button" class="k-btn k-btn-outline flex-1" onclick="App.closeModal()">Batal</button><button type="button" class="k-btn k-btn-primary flex-1" onclick="App.submitCorrect(${id})">Simpan</button></div>
     `);
   },
-  submitCorrect(id) {
-    const o = this.findOrder(id);
+  async submitCorrect(id) {
     const kg = parseFloat(document.getElementById('kKg').value);
     const why = document.getElementById('kWhy').value.trim();
     if (!kg || kg <= 0 || !why) return this.toast('Isi berat baru & alasan koreksi');
-    const old = o.beratAktual;
-    o.beratAktual = kg; o.biayaLaundry = Math.round(kg * o.tarifPerKg); o.totalTagihan = o.biayaLaundry + (o.biayaOngkir || 0);
-    o.logs.push({ waktu: new Date().toISOString(), pelaku: this.actor(), ket: `Koreksi berat ${old} → ${kg} kg (${why})` });
-    Store.save(); this.closeModal(); this.render(); this.openOrderDetail(id); this.toast('Koreksi dicatat di log audit');
+    const res = await this.runAction('correct_weight', { orderId: id, berat: kg, reason: why });
+    if (!res) return;
+    this.closeModal(); this.render(); this.openOrderDetail(id); this.toast('Koreksi dicatat di log audit');
   },
   promptCancel(id) {
     const o = this.findOrder(id);
@@ -665,12 +650,12 @@ const App = {
       <div class="row"><button type="button" class="k-btn k-btn-outline flex-1" onclick="App.closeModal()">Tidak</button><button type="button" class="k-btn k-btn-danger flex-1" onclick="App.submitCancel(${id})">Ya, Batalkan</button></div>
     `);
   },
-  submitCancel(id) {
+  async submitCancel(id) {
     const o = this.findOrder(id); const why = document.getElementById('bWhy').value.trim();
     if (!why) return this.toast('Alasan pembatalan wajib diisi');
-    o.statusPengerjaan = 'dibatalkan'; o.alasanBatal = why;
-    o.logs.push({ waktu: new Date().toISOString(), pelaku: this.actor(), ket: `Dibatalkan: ${why}` });
-    Store.save(); this.closeModal(); this.closeSheet(); this.render(); this.toast(`${o.kode} dibatalkan`);
+    const res = await this.runAction('cancel_order', { orderId: id, reason: why });
+    if (!res) return;
+    this.closeModal(); this.closeSheet(); this.render(); this.toast(`${o.kode} dibatalkan`);
   },
 
   openWa(id) {
@@ -727,7 +712,7 @@ const App = {
   },
 
   /* Pengaturan Layanan & Libur */
-  saveUC20() {
+  async saveUC20() {
     const r = parseInt(document.getElementById('sReg').value, 10);
     const e = parseInt(document.getElementById('sExp').value, 10);
     const g = parseFloat(document.getElementById('sGratis').value);
@@ -735,46 +720,51 @@ const App = {
     const m = parseFloat(document.getElementById('sMaks').value);
     const k = parseInt(document.getElementById('sKap').value, 10);
     if (r <= 0 || e <= 0 || g < 0 || o < 0 || m <= 0 || k <= 0) return this.toast('Input tidak boleh negatif atau nol');
-    Store.state.layanan[0].tarif = r; Store.state.layanan[1].tarif = e;
-    const p = Store.state.pengaturan;
-    p.batasGratisKm = g; p.ongkirJauh = o; p.maksJarakKm = m; p.kapasitasKloter = k;
-    p.cutoffPagi = document.getElementById('sCutP').value || '06:30';
-    p.cutoffSore = document.getElementById('sCutS').value || '16:00';
-    Store.state.kloter.forEach(kl => { if (kl.status !== 'selesai') kl.kapasitas = k; });
-    Store.save(); this.render(); this.toast('Pengaturan layanan & kloter disimpan!');
+    const res = await this.runAction('save_settings', {
+      tarifReguler: r,
+      tarifEkspres: e,
+      batasGratisKm: g,
+      ongkirJauh: o,
+      maksJarakKm: m,
+      kapasitasKloter: k,
+      cutoffPagi: document.getElementById('sCutP').value || '06:30',
+      cutoffSore: document.getElementById('sCutS').value || '16:00'
+    });
+    if (!res) return;
+    this.render(); this.toast('Pengaturan layanan & kloter disimpan ke Supabase!');
   },
-  addHoliday() {
+  async addHoliday() {
     const tanggal = document.getElementById('holDate').value;
     const ket = document.getElementById('holDesc').value.trim();
     if (!tanggal || !ket) return this.toast('Pilih tanggal & isi keterangan libur');
-    Store.state.pengaturan.hariLibur.push({ id: Store.state.nextHolidayId++, tanggal, keterangan: ket });
-    Store.save(); this.render(); this.toast('Tanggal merah ditambahkan');
+    const res = await this.runAction('add_holiday', { tanggal, keterangan: ket });
+    if (!res) return;
+    this.render(); this.toast('Tanggal merah ditambahkan');
   },
-  removeHoliday(id) {
-    Store.state.pengaturan.hariLibur = Store.state.pengaturan.hariLibur.filter(h => h.id !== id);
-    Store.save(); this.render(); this.toast('Tanggal merah dihapus');
+  async removeHoliday(id) {
+    const res = await this.runAction('remove_holiday', { holidayId: id });
+    if (!res) return;
+    this.render(); this.toast('Tanggal merah dihapus');
   },
 
   /* Kelola Akun Pegawai */
-  addUserUC21(e) {
+  async addUserUC21(e) {
     e.preventDefault();
     const nama = document.getElementById('uNama').value.trim();
     const username = document.getElementById('uUser').value.trim().toLowerCase();
     const password = document.getElementById('uPass').value;
     const role = document.getElementById('uRole').value;
     if (password.length < 6) return this.toast('Password minimal 6 karakter');
-    if (Store.state.users.some(u => u.username.toLowerCase() === username)) return this.toast('Username sudah digunakan akun lain');
-    Store.state.users.push({
-      id: Store.state.nextUserId++, nama, username, password, role,
-      roleLabel: role === 'kasir_manajerial' ? 'Kasir Manajerial' : 'Pegawai Operasional', aktif: true
-    });
-    Store.save(); this.render(); this.toast(`Akun ${nama} berhasil ditambahkan!`);
+    const res = await this.runAction('add_user', { nama, username, password, role });
+    if (!res) return;
+    this.render(); this.toast(`Akun ${nama} berhasil ditambahkan!`);
   },
-  toggleUser(id) {
+  async toggleUser(id) {
     const u = Store.state.users.find(x => x.id === id);
     if (!u || u.role === 'pemilik') return;
-    u.aktif = !u.aktif;
-    Store.save(); this.render(); this.toast(`${u.nama} ${u.aktif ? 'diaktifkan' : 'dinonaktifkan'}`);
+    const res = await this.runAction('toggle_user', { userId: id });
+    if (!res) return;
+    this.render(); this.toast(`${res.result.nama} ${res.result.aktif ? 'diaktifkan' : 'dinonaktifkan'}`);
   },
 
   /* Ulasan & Rating Terverifikasi */
@@ -807,7 +797,7 @@ const App = {
       document.getElementById('rKomentar')?.focus();
     }, 60);
   },
-  submitOrderReview(e, orderId) {
+  async submitOrderReview(e, orderId) {
     e.preventDefault();
     const o = this.findOrder(orderId);
     if (!o) return this.toast('Pesanan tidak ditemukan');
@@ -819,26 +809,13 @@ const App = {
     }
     const rf = this.reviewForm;
     if (!rf.komentar.trim()) return this.toast('Mohon tulis ulasan singkat pengalaman Anda');
-    if (!Array.isArray(Store.state.ulasan)) Store.state.ulasan = [];
-    const id = Store.state.nextReviewId || (Store.state.ulasan.length + 1);
-    Store.state.nextReviewId = id + 1;
-    Store.state.ulasan.unshift({
-      id,
-      pesananId: o.id,
-      nama: o.namaPelanggan,
-      paket: `Paket ${o.namaPaket}`,
-      kodePesanan: o.kode,
+    const res = await this.runAction('submit_review', {
+      orderId,
       rating: rf.rating || 5,
       tags: [...rf.tags],
-      komentar: rf.komentar.trim(),
-      dibuatPada: new Date().toISOString(),
-      balasan: '',
-      balasanOleh: '',
-      balasanPada: null,
-      terverifikasi: true,
-      disembunyikan: false
+      komentar: rf.komentar.trim()
     });
-    Store.save();
+    if (!res) return;
     this.reviewForm = { rating: 5, tags: ['Wangi & Rapi'], komentar: '' };
     this.reviewFilter = 'semua';
     this.render();
@@ -859,23 +836,17 @@ const App = {
     if (!txt) return this.toast('Tulis balasan dulu atau klik tombol balasan cepat');
     this.saveReviewReply(id, txt);
   },
-  saveReviewReply(id, txt) {
-    const r = (Store.state.ulasan || []).find(x => x.id === id);
-    if (!r) return;
-    r.balasan = txt;
-    r.balasanOleh = this.actor();
-    r.balasanPada = new Date().toISOString();
-    Store.save();
+  async saveReviewReply(id, txt) {
+    const res = await this.runAction('reply_review', { reviewId: id, balasan: txt });
+    if (!res) return;
     this.render();
-    this.toast(`Balasan untuk ${r.nama} sudah diterbitkan!`);
+    this.toast(`Balasan untuk ${res.result.nama || 'pelanggan'} sudah diterbitkan!`);
   },
-  toggleHideReview(id) {
-    const r = (Store.state.ulasan || []).find(x => x.id === id);
-    if (!r) return;
-    r.disembunyikan = !r.disembunyikan;
-    Store.save();
+  async toggleHideReview(id) {
+    const res = await this.runAction('toggle_hide_review', { reviewId: id });
+    if (!res) return;
     this.render();
-    this.toast(r.disembunyikan ? 'Ulasan disembunyikan dari publik' : 'Ulasan ditampilkan kembali');
+    this.toast(res.result.disembunyikan ? 'Ulasan disembunyikan dari publik' : 'Ulasan ditampilkan kembali');
   }
 };
 

@@ -1,0 +1,12 @@
+{
+  "name": "bee-laundry",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Bee Laundry — Website layanan laundry kiloan dengan Supabase PostgreSQL & Vercel Serverless API",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "dev": "node server.js"
+  }
+}

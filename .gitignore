@@ -6,6 +6,9 @@ Thumbs.db
 .idea/
 .vercel/
 node_modules/
+.env
+.env.local
+.env.*.local
 
 # Unused draft assets (kept locally only)
 assets/bee-logo-3d.jpg
